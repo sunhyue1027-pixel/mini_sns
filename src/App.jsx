@@ -6,6 +6,8 @@ import { useReminders } from './hooks/useReminders'
 import AuthPage from './pages/AuthPage'
 import CalendarPage from './pages/CalendarPage'
 import FeedPage from './pages/FeedPage'
+import FeedDetailPage from './pages/FeedDetailPage'
+import FeedFormPage from './pages/FeedFormPage'
 import MemoPage from './pages/MemoPage'
 import MyPage from './pages/MyPage'
 import PostDetailPage from './pages/PostDetailPage'
@@ -22,7 +24,7 @@ export default function App() {
   if (!profile) return <Splash text="프로필을 준비하고 있어요..." />
 
   // 작성/수정 화면에서는 하단 탭을 숨겨 입력에 집중
-  const hideNav = /\/posts\/(new|\d+\/edit)$/.test(location.pathname)
+  const hideNav = /\/(posts|feed)\/(new|\d+\/edit)$/.test(location.pathname)
 
   return (
     <div className={`app-shell${hideNav ? ' no-nav' : ''}`}>
@@ -34,6 +36,9 @@ export default function App() {
           <Route path="/posts/:id" element={<PostDetailPage key={location.pathname} />} />
           <Route path="/posts/:id/edit" element={<PostFormPage />} />
           <Route path="/feed" element={<FeedPage />} />
+          <Route path="/feed/new" element={<FeedFormPage />} />
+          <Route path="/feed/:id" element={<FeedDetailPage key={location.pathname} />} />
+          <Route path="/feed/:id/edit" element={<FeedFormPage />} />
           <Route path="/memos" element={<MemoPage />} />
           <Route path="/my" element={<MyPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

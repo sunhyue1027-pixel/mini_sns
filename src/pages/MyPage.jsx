@@ -5,7 +5,8 @@ import PageHeader from '../components/PageHeader'
 import { PRESET_COLORS } from './PostFormPage'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
-import { createCategory, deleteCategory, fetchCategories, fetchStats, updateProfile, uploadAvatar } from '../lib/api'
+import { Link } from 'react-router-dom'
+import { createCategory, deleteCategory, fetchCategories, fetchFeeds, fetchStats, updateProfile, uploadAvatar } from '../lib/api'
 import { supabase } from '../lib/supabase'
 import { REMIND_OPTIONS } from '../lib/date'
 
@@ -22,10 +23,12 @@ export default function MyPage() {
   const [permission, setPermission] = useState(() => ('Notification' in window ? Notification.permission : 'unsupported'))
 
   const [uploading, setUploading] = useState(false)
+  const [myFeeds, setMyFeeds] = useState([])
 
   useEffect(() => {
     fetchStats(profile.id).then(setStats).catch(() => {})
     fetchCategories(profile.id).then(setCategories).catch(() => {})
+    fetchFeeds({ userId: profile.id, limit: 9 }).then(setMyFeeds).catch(() => {})
   }, [profile.id])
 
   // 프로필 사진 업로드 (Supabase Storage → avatar_url 저장)
@@ -147,9 +150,25 @@ export default function MyPage() {
         </div>
         <div>
           <strong>{stats.shared}</strong>
-          <span>피드 공유</span>
+          <span>게시물</span>
         </div>
       </section>
+
+      <div className="settings-title row">
+        <span>내 게시물</span>
+        <Link to="/feed/new" className="link-btn">+ 새 게시물</Link>
+      </div>
+      {myFeeds.length === 0 ? (
+        <p className="muted small-text center">아직 올린 게시물이 없어요</p>
+      ) : (
+        <div className="my-grid">
+          {myFeeds.map((f) => (
+            <Link key={f.id} to={`/feed/${f.id}`} aria-label="내 게시물 보기">
+              <img src={f.image_url} alt="" loading="lazy" />
+            </Link>
+          ))}
+        </div>
+      )}
 
       <h3 className="settings-title">계정</h3>
       <ul className="settings">

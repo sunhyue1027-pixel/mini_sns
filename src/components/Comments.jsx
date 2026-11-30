@@ -6,8 +6,8 @@ import { useToast } from '../context/ToastContext'
 import { addComment, deleteComment, fetchComments } from '../lib/api'
 import { formatStamp } from '../lib/date'
 
-/** 게시물 댓글 목록 + 입력 */
-export default function Comments({ post }) {
+/** 피드 게시물 댓글 목록 + 입력 */
+export default function Comments({ feed: post }) {
   const { profile } = useAuth()
   const toast = useToast()
   const [comments, setComments] = useState([])

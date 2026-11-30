@@ -3,8 +3,8 @@ import { Heart } from 'lucide-react'
 import { getLikedSet, toggleLike } from '../lib/api'
 import { useToast } from '../context/ToastContext'
 
-/** 좋아요 버튼 (likes_count 증감) */
-export default function LikeButton({ post, onChange }) {
+/** 피드 좋아요 버튼 (likes_count 증감) */
+export default function LikeButton({ feed: post, onChange }) {
   const toast = useToast()
   const [liked, setLiked] = useState(() => getLikedSet().has(post.id))
   const [count, setCount] = useState(post.likes_count ?? 0)

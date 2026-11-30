@@ -1,17 +1,16 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Bell, CalendarDays, Clock, Globe, Lock, Pencil, Plus, Tag, Trash2, X } from 'lucide-react'
-import Avatar from '../components/Avatar'
+import { Bell, CalendarDays, Clock, ImagePlus, MapPin, Pencil, Plus, Tag, Trash2, X } from 'lucide-react'
 import CheckButton from '../components/CheckButton'
-import Comments from '../components/Comments'
-import LikeButton from '../components/LikeButton'
+import NearbyRecommendations from '../components/NearbyRecommendations'
 import PageHeader from '../components/PageHeader'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { addTodo, deletePost, deleteTodo, fetchPost, setPostDone, setTodoDone } from '../lib/api'
+import { kakaoMapLink } from '../lib/places'
 import { formatDateLong, formatStamp, formatTimeRange, relativeDay, remindLabel } from '../lib/date'
 
-/** 게시물(일정) 상세 - 정보 확인 / 완료 변경 / 수정 / 삭제 / 투두리스트 / 좋아요 / 댓글 */
+/** 게시물(일정) 상세 - 정보 확인 / 완료 변경 / 수정 / 삭제 / 투두리스트 / 약속 장소 주변 추천 */
 export default function PostDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -41,16 +40,16 @@ export default function PostDetailPage() {
       <div className="page">
         <PageHeader back title="일정 상세" />
         <div className="empty">
-          <p>일정을 찾을 수 없거나 비공개로 바뀌었어요</p>
+          <p>일정을 찾을 수 없어요</p>
           <Link to="/" className="btn btn-soft">캘린더로 가기</Link>
         </div>
       </div>
     )
 
-  const mine = post.user_id === profile.id
   const color = post.color || post.category?.color
   const todos = post.todos ?? []
   const doneTodos = todos.filter((t) => t.is_done).length
+  const hasPlace = post.place_lat != null && post.place_lng != null
 
   const toggleDone = async (value) => {
     setPost((p) => ({ ...p, is_done: value }))
@@ -64,7 +63,7 @@ export default function PostDetailPage() {
   }
 
   const remove = async () => {
-    if (!window.confirm(`'${post.title}' 일정을 삭제할까요?\n투두리스트와 댓글도 함께 삭제돼요.`)) return
+    if (!window.confirm(`'${post.title}' 일정을 삭제할까요?\n투두리스트도 함께 삭제돼요.`)) return
     try {
       await deletePost(post.id)
       toast('일정을 삭제했어요')
@@ -107,51 +106,34 @@ export default function PostDetailPage() {
     }
   }
 
+  const feedLink = hasPlace
+    ? `/feed/new?${new URLSearchParams({ place: post.place_name, lat: String(post.place_lat), lng: String(post.place_lng) })}`
+    : '/feed/new'
+
   return (
     <div className="page detail-page" style={{ '--tag-color': color }}>
       <PageHeader
         back
-        title={mine ? '일정 상세' : '게시물'}
+        title="일정 상세"
         actions={
-          mine && (
-            <>
-              <Link to={`/posts/${post.id}/edit`} className="icon-btn" aria-label="수정">
-                <Pencil size={19} />
-              </Link>
-              <button type="button" className="icon-btn danger" onClick={remove} aria-label="삭제">
-                <Trash2 size={19} />
-              </button>
-            </>
-          )
+          <>
+            <Link to={`/posts/${post.id}/edit`} className="icon-btn" aria-label="수정">
+              <Pencil size={19} />
+            </Link>
+            <button type="button" className="icon-btn danger" onClick={remove} aria-label="삭제">
+              <Trash2 size={19} />
+            </button>
+          </>
         }
       />
-
-      {!mine && (
-        <div className="author-row">
-          <Avatar user={post.author} size={44} />
-          <div>
-            <strong>{post.author?.display_name}</strong>
-            <p className="muted small-text">{formatStamp(post.created_at)}에 공유</p>
-          </div>
-        </div>
-      )}
 
       {post.image_url && <img className="detail-hero" src={post.image_url} alt="" />}
 
       <article className={`detail-card${post.is_done ? ' done' : ''}`}>
         <div className="detail-title-row">
-          {mine ? (
-            <CheckButton checked={post.is_done} onChange={toggleDone} color={color} label="일정 완료" />
-          ) : (
-            <span className="color-dot-lg" aria-hidden />
-          )}
+          <CheckButton checked={post.is_done} onChange={toggleDone} color={color} label="일정 완료" />
           <div>
-            <div className="tag-row">
-              {post.category && <span className="tag">{post.category.name}</span>}
-              <span className={`visibility${post.is_public ? ' public' : ''}`}>
-                {post.is_public ? <><Globe size={12} /> 피드 공개</> : <><Lock size={12} /> 나만 보기</>}
-              </span>
-            </div>
+            {post.category && <span className="tag">{post.category.name}</span>}
             <h2 className="detail-title">{post.title}</h2>
           </div>
         </div>
@@ -166,12 +148,18 @@ export default function PostDetailPage() {
             <Clock size={18} aria-hidden />
             <span>{formatTimeRange(post.start_time, post.end_time)}</span>
           </li>
-          {mine && (
+          {post.place_name && (
             <li>
-              <Bell size={18} aria-hidden />
-              <span>{post.remind_minutes === null ? '알림 없음' : `${remindLabel(post.remind_minutes)} 알림`}</span>
+              <MapPin size={18} aria-hidden />
+              <a className="place-link" href={kakaoMapLink(post.place_name, post.place_lat, post.place_lng)} target="_blank" rel="noreferrer">
+                {post.place_name}
+              </a>
             </li>
           )}
+          <li>
+            <Bell size={18} aria-hidden />
+            <span>{post.remind_minutes === null ? '알림 없음' : `${remindLabel(post.remind_minutes)} 알림`}</span>
+          </li>
           <li>
             <Tag size={18} aria-hidden />
             <span className="color-chip" /> <span>{post.category?.name ?? '카테고리 없음'}</span>
@@ -180,54 +168,53 @@ export default function PostDetailPage() {
 
         {post.caption && <p className="detail-content">{post.caption}</p>}
 
-        {post.is_public && (
-          <div className="detail-social">
-            <LikeButton post={post} />
-            <span className="muted small-text">좋아요를 눌러 응원해 주세요</span>
-          </div>
-        )}
-
-        {mine && (
-          <button type="button" className={`btn btn-block ${post.is_done ? 'btn-soft' : 'btn-primary'}`} onClick={() => toggleDone(!post.is_done)}>
-            {post.is_done ? '완료 취소하기' : '일정 완료하기'}
-          </button>
-        )}
+        <button type="button" className={`btn btn-block ${post.is_done ? 'btn-soft' : 'btn-primary'}`} onClick={() => toggleDone(!post.is_done)}>
+          {post.is_done ? '완료 취소하기' : '일정 완료하기'}
+        </button>
       </article>
 
-      {mine && (
+      {hasPlace && (
         <section className="detail-card">
           <div className="section-head">
-            <h3>투두리스트</h3>
-            <span className="muted">
-              {doneTodos} / {todos.length}
-            </span>
+            <h3>📍 {post.place_name} 근처 추천</h3>
+            <Link to={feedLink} className="chip-btn">
+              <ImagePlus size={14} /> 피드 쓰기
+            </Link>
           </div>
-          {todos.length > 0 && (
-            <div className="progress" aria-hidden>
-              <span style={{ width: `${(doneTodos / todos.length) * 100}%` }} />
-            </div>
-          )}
-          <ul className="todo-list">
-            {todos.map((t) => (
-              <li key={t.id} className={t.is_done ? 'done' : ''}>
-                <CheckButton checked={t.is_done} onChange={(v) => toggleTodo(t, v)} color={color} size="sm" label={t.content} />
-                <span className="todo-text">{t.content}</span>
-                <button type="button" className="icon-btn small" onClick={() => removeTodo(t)} aria-label="할 일 삭제">
-                  <X size={16} />
-                </button>
-              </li>
-            ))}
-          </ul>
-          <form className="todo-form" onSubmit={submitTodo}>
-            <input value={todoText} onChange={(e) => setTodoText(e.target.value)} placeholder="할 일을 추가하세요" maxLength={100} />
-            <button type="submit" className="icon-btn filled" aria-label="할 일 추가">
-              <Plus size={20} />
-            </button>
-          </form>
+          <NearbyRecommendations place={{ name: post.place_name, lat: post.place_lat, lng: post.place_lng }} />
         </section>
       )}
 
-      {post.is_public && <Comments post={post} />}
+      <section className="detail-card">
+        <div className="section-head">
+          <h3>투두리스트</h3>
+          <span className="muted">
+            {doneTodos} / {todos.length}
+          </span>
+        </div>
+        {todos.length > 0 && (
+          <div className="progress" aria-hidden>
+            <span style={{ width: `${(doneTodos / todos.length) * 100}%` }} />
+          </div>
+        )}
+        <ul className="todo-list">
+          {todos.map((t) => (
+            <li key={t.id} className={t.is_done ? 'done' : ''}>
+              <CheckButton checked={t.is_done} onChange={(v) => toggleTodo(t, v)} color={color} size="sm" label={t.content} />
+              <span className="todo-text">{t.content}</span>
+              <button type="button" className="icon-btn small" onClick={() => removeTodo(t)} aria-label="할 일 삭제">
+                <X size={16} />
+              </button>
+            </li>
+          ))}
+        </ul>
+        <form className="todo-form" onSubmit={submitTodo}>
+          <input value={todoText} onChange={(e) => setTodoText(e.target.value)} placeholder="할 일을 추가하세요" maxLength={100} />
+          <button type="submit" className="icon-btn filled" aria-label="할 일 추가">
+            <Plus size={20} />
+          </button>
+        </form>
+      </section>
 
       <p className="muted center small-text">
         작성 {formatStamp(post.created_at)}

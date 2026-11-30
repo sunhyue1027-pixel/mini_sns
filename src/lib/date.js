@@ -53,6 +53,16 @@ export function formatStamp(ts) {
   return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
+/** '방금 전', '5분 전', '3시간 전', '2일 전', 이후엔 날짜 */
+export function timeAgo(ts) {
+  const sec = Math.floor((Date.now() - new Date(ts).getTime()) / 1000)
+  if (sec < 60) return '방금 전'
+  if (sec < 3600) return `${Math.floor(sec / 60)}분 전`
+  if (sec < 86400) return `${Math.floor(sec / 3600)}시간 전`
+  if (sec < 86400 * 7) return `${Math.floor(sec / 86400)}일 전`
+  return formatStamp(ts).slice(0, 10)
+}
+
 /** 오늘 기준 상대 표시 */
 export function relativeDay(key) {
   const diff = Math.round((fromKey(key) - fromKey(todayKey())) / 86400000)

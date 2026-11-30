@@ -5,7 +5,7 @@ import { supabase } from './supabase'
 export const PROFILE_COLS =
   'id, auth_id, username, display_name, bio, avatar_color, avatar_url, notify_enabled, default_remind_minutes, theme, week_start, created_at'
 const AUTHOR = 'author:moon_users(id, display_name, avatar_url, avatar_color)'
-const POST_SELECT = `*, category:moon_categories(id, name, color), ${AUTHOR}, comments:moon_comments(count)`
+const POST_SELECT = '*, category:moon_categories(id, name, color)'
 
 /** 일정이 바뀌었음을 알림(리마인더 재예약 등) */
 export const notifyPostsChanged = () => window.dispatchEvent(new Event('moon:posts-changed'))
@@ -38,7 +38,7 @@ export const fetchPostsInRange = async (userId, from, to) =>
       .lte('start_date', to)
       .order('start_date')
       .order('start_time', { nullsFirst: true }),
-  ).map(withCount)
+  )
 
 export const fetchAllPosts = async (userId) =>
   check(
@@ -48,14 +48,14 @@ export const fetchAllPosts = async (userId) =>
       .eq('user_id', userId)
       .order('start_date')
       .order('start_time', { nullsFirst: true }),
-  ).map(withCount)
+  )
 
 export async function fetchPost(id) {
   const post = check(
     await supabase.from('moon_posts').select(`${POST_SELECT}, todos:moon_todos(*)`).eq('id', id).maybeSingle(),
   )
   if (post) post.todos = [...(post.todos ?? [])].sort((a, b) => a.id - b.id)
-  return withCount(post)
+  return post
 }
 
 export async function savePost(userId, values, id) {
@@ -79,48 +79,76 @@ export async function deletePost(id) {
   notifyPostsChanged()
 }
 
-/* ---------- SNS 피드 / 좋아요 / 댓글 ---------- */
-export const fetchFeed = async (limit = 30) =>
-  check(
-    await supabase
-      .from('moon_posts')
-      .select(POST_SELECT)
-      .eq('is_public', true)
-      .order('created_at', { ascending: false })
-      .limit(limit),
-  ).map(withCount)
+/* ---------- SNS 피드 (인스타그램형, 일정과 별개) ---------- */
+const FEED_SELECT = `*, ${AUTHOR}, comments:moon_comments(count)`
+
+export const fetchFeeds = async ({ userId, limit = 30 } = {}) => {
+  let q = supabase.from('moon_feeds').select(FEED_SELECT).order('created_at', { ascending: false }).limit(limit)
+  if (userId) q = q.eq('user_id', userId)
+  return check(await q).map(withCount)
+}
+
+export const fetchFeed = async (id) =>
+  withCount(check(await supabase.from('moon_feeds').select(FEED_SELECT).eq('id', id).maybeSingle()))
+
+export async function saveFeed(userId, values, id) {
+  const payload = { ...values, user_id: userId }
+  const q = id ? supabase.from('moon_feeds').update(payload).eq('id', id) : supabase.from('moon_feeds').insert(payload)
+  return check(await q.select().single())
+}
+
+export const deleteFeed = async (id) => check(await supabase.from('moon_feeds').delete().eq('id', id))
+
+/** 피드 사진 업로드 → 공개 URL (Storage: moon-feed/{auth uid}/...) */
+export async function uploadFeedImage(authId, file) {
+  if (file.size > 5 * 1024 * 1024) throw new Error('5MB 이하의 이미지만 올릴 수 있어요')
+  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase()
+  const path = `${authId}/feed-${Date.now()}.${ext}`
+  const { error } = await supabase.storage.from('moon-feed').upload(path, file, { contentType: file.type })
+  if (error) throw error
+  return supabase.storage.from('moon-feed').getPublicUrl(path).data.publicUrl
+}
 
 // 좋아요는 likes_count 숫자로만 관리 → 내가 누른 게시물은 기기(localStorage)에 기억
-const LIKED_KEY = 'moon:liked'
+const LIKED_KEY = 'moon:liked-feeds'
 export const getLikedSet = () => new Set(JSON.parse(localStorage.getItem(LIKED_KEY) ?? '[]'))
-export async function toggleLike(postId, like) {
-  const count = check(await supabase.rpc('moon_like_post', { p_post_id: postId, p_delta: like ? 1 : -1 }))
+export async function toggleLike(feedId, like) {
+  const count = check(await supabase.rpc('moon_like_feed', { p_feed_id: feedId, p_delta: like ? 1 : -1 }))
   const set = getLikedSet()
-  if (like) set.add(postId)
-  else set.delete(postId)
+  if (like) set.add(feedId)
+  else set.delete(feedId)
   localStorage.setItem(LIKED_KEY, JSON.stringify([...set]))
   return count
 }
 
-export const fetchComments = async (postId) =>
-  check(
-    await supabase
-      .from('moon_comments')
-      .select(`*, ${AUTHOR}`)
-      .eq('post_id', postId)
-      .order('created_at'),
-  )
+export const fetchComments = async (feedId) =>
+  check(await supabase.from('moon_comments').select(`*, ${AUTHOR}`).eq('feed_id', feedId).order('created_at'))
 
-export const addComment = async (userId, postId, content) =>
+export const addComment = async (userId, feedId, content) =>
   check(
     await supabase
       .from('moon_comments')
-      .insert({ user_id: userId, post_id: postId, content })
+      .insert({ user_id: userId, feed_id: feedId, content })
       .select(`*, ${AUTHOR}`)
       .single(),
   )
 
 export const deleteComment = async (id) => check(await supabase.from('moon_comments').delete().eq('id', id))
+
+/** 약속 장소가 있는 다가오는 내 일정 (피드 추천용) */
+export const fetchUpcomingPlaces = async (userId, fromKey) =>
+  check(
+    await supabase
+      .from('moon_posts')
+      .select('id, title, start_date, start_time, place_name, place_address, place_lat, place_lng, color')
+      .eq('user_id', userId)
+      .eq('is_done', false)
+      .not('place_lat', 'is', null)
+      .gte('start_date', fromKey)
+      .order('start_date')
+      .order('start_time', { nullsFirst: true })
+      .limit(5),
+  )
 
 /* ---------- 투두리스트 ---------- */
 export const addTodo = async (userId, postId, content) =>
@@ -165,7 +193,7 @@ export async function fetchStats(userId) {
     supabase.from('moon_posts').select('id', { count: 'exact', head: true }).eq('user_id', userId),
     supabase.from('moon_posts').select('id', { count: 'exact', head: true }).eq('user_id', userId).eq('is_done', true),
     supabase.from('moon_memos').select('id', { count: 'exact', head: true }),
-    supabase.from('moon_posts').select('id', { count: 'exact', head: true }).eq('user_id', userId).eq('is_public', true),
+    supabase.from('moon_feeds').select('id', { count: 'exact', head: true }).eq('user_id', userId),
   ])
   return { posts: posts.count ?? 0, done: done.count ?? 0, memos: memos.count ?? 0, shared: shared.count ?? 0 }
 }

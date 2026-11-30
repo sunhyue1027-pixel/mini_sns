@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Check, Plus } from 'lucide-react'
 import ImagePicker from '../components/ImagePicker'
+import PlaceSearch from '../components/PlaceSearch'
 import PageHeader from '../components/PageHeader'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
@@ -21,12 +22,12 @@ export default function PostFormPage() {
 
   const [categories, setCategories] = useState([])
   const [saving, setSaving] = useState(false)
-  const [showImage, setShowImage] = useState(params.get('public') === '1')
+  const [showImage, setShowImage] = useState(false)
+  const [place, setPlace] = useState(null)
   const [newCat, setNewCat] = useState(null) // { name, color } 입력 중일 때
   const [form, setForm] = useState({
     title: '',
     caption: '',
-    is_public: params.get('public') === '1',
     start_date: params.get('date') ?? todayKey(),
     start_time: '',
     end_time: '',
@@ -51,7 +52,6 @@ export default function PostFormPage() {
         setForm({
           title: p.title,
           caption: p.caption ?? '',
-          is_public: p.is_public,
           start_date: p.start_date,
           start_time: p.start_time?.slice(0, 5) ?? '',
           end_time: p.end_time?.slice(0, 5) ?? '',
@@ -61,6 +61,7 @@ export default function PostFormPage() {
           image_url: p.image_url,
         })
         if (p.image_url) setShowImage(true)
+        if (p.place_name) setPlace({ name: p.place_name, address: p.place_address ?? '', lat: p.place_lat, lng: p.place_lng })
       })
       .catch((e) => toast(e.message, 'error'))
   }, [id, isEdit, toast])
@@ -99,6 +100,10 @@ export default function PostFormPage() {
           start_time: form.start_time || null,
           end_time: form.end_time || null,
           image_url: showImage ? form.image_url : null,
+          place_name: place?.name ?? null,
+          place_address: place?.address || null,
+          place_lat: place?.lat ?? null,
+          place_lng: place?.lng ?? null,
         },
         id,
       )
@@ -123,7 +128,7 @@ export default function PostFormPage() {
 
         <label className="field">
           <span className="field-label">내용 (캡션)</span>
-          <textarea value={form.caption} onChange={(e) => set('caption', e.target.value)} placeholder="메모, 장소, 준비물 또는 피드에 남길 한마디" rows={3} maxLength={1000} />
+          <textarea value={form.caption} onChange={(e) => set('caption', e.target.value)} placeholder="메모, 준비물 등을 적어보세요" rows={3} maxLength={1000} />
         </label>
 
         <div className="field-row">
@@ -143,6 +148,12 @@ export default function PostFormPage() {
           </label>
         </div>
         <p className="hint">시간을 비워두면 '종일' 일정으로 등록돼요.</p>
+
+        <div className="field place-field">
+          <span className="field-label">약속 장소</span>
+          <PlaceSearch value={place} onChange={setPlace} />
+          <p className="hint-inline">장소를 정하면 피드와 일정 상세에서 근처 맛집·카페·놀 곳을 추천해 드려요 ✨</p>
+        </div>
 
         <div className="field">
           <span className="field-label">카테고리</span>
@@ -219,19 +230,6 @@ export default function PostFormPage() {
             </label>
           </div>
           {showImage && <ImagePicker value={form.image_url} onChange={(url) => set('image_url', url)} />}
-        </div>
-
-        <div className="field share-field">
-          <div className="field-label-row">
-            <span className="field-label">
-              피드에 공개
-              <small className="hint-inline">{form.is_public ? '다른 사용자가 보고 좋아요·댓글을 남길 수 있어요' : '나만 볼 수 있어요'}</small>
-            </span>
-            <label className="switch">
-              <input type="checkbox" checked={form.is_public} onChange={(e) => set('is_public', e.target.checked)} />
-              <span className="slider" />
-            </label>
-          </div>
         </div>
 
         <div className="form-actions">

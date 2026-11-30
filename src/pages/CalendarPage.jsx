@@ -26,11 +26,11 @@ export default function CalendarPage() {
 
   const load = useCallback(async () => {
     try {
-      setPosts(await fetchPostsInRange(toKey(cells[0]), toKey(cells[cells.length - 1])))
+      setPosts(await fetchPostsInRange(profile.id, toKey(cells[0]), toKey(cells[cells.length - 1])))
     } catch (e) {
       toast(`일정을 불러오지 못했어요: ${e.message}`, 'error')
     }
-  }, [cells, toast])
+  }, [cells, toast, profile.id])
 
   useEffect(() => {
     load()

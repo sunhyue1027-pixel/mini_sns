@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { fetchMyProfile } from '../lib/api'
 
 const AuthContext = createContext(null)
 
@@ -14,9 +15,12 @@ export function AuthProvider({ children }) {
       setProfile(null)
       return
     }
-    const { data, error } = await supabase.from('moon_users').select('*').eq('auth_id', user.id).maybeSingle()
-    if (error) console.error(error)
-    setProfile(data ?? null)
+    try {
+      setProfile(await fetchMyProfile(user.id))
+    } catch (error) {
+      console.error(error)
+      setProfile(null)
+    }
   }, [])
 
   useEffect(() => {

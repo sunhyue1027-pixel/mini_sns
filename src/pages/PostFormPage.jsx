@@ -21,11 +21,12 @@ export default function PostFormPage() {
 
   const [categories, setCategories] = useState([])
   const [saving, setSaving] = useState(false)
-  const [showImage, setShowImage] = useState(false)
+  const [showImage, setShowImage] = useState(params.get('public') === '1')
   const [newCat, setNewCat] = useState(null) // { name, color } 입력 중일 때
   const [form, setForm] = useState({
     title: '',
-    content: '',
+    caption: '',
+    is_public: params.get('public') === '1',
     start_date: params.get('date') ?? todayKey(),
     start_time: '',
     end_time: '',
@@ -38,8 +39,8 @@ export default function PostFormPage() {
   const set = (key, value) => setForm((f) => ({ ...f, [key]: value }))
 
   useEffect(() => {
-    fetchCategories().then(setCategories).catch((e) => toast(e.message, 'error'))
-  }, [toast])
+    fetchCategories(profile.id).then(setCategories).catch((e) => toast(e.message, 'error'))
+  }, [toast, profile.id])
 
   // 수정 모드: 기존 일정 불러오기
   useEffect(() => {
@@ -49,7 +50,8 @@ export default function PostFormPage() {
         if (!p) return
         setForm({
           title: p.title,
-          content: p.content ?? '',
+          caption: p.caption ?? '',
+          is_public: p.is_public,
           start_date: p.start_date,
           start_time: p.start_time?.slice(0, 5) ?? '',
           end_time: p.end_time?.slice(0, 5) ?? '',
@@ -120,8 +122,8 @@ export default function PostFormPage() {
         </label>
 
         <label className="field">
-          <span className="field-label">내용</span>
-          <textarea value={form.content} onChange={(e) => set('content', e.target.value)} placeholder="메모, 장소, 준비물 등을 적어보세요" rows={3} />
+          <span className="field-label">내용 (캡션)</span>
+          <textarea value={form.caption} onChange={(e) => set('caption', e.target.value)} placeholder="메모, 장소, 준비물 또는 피드에 남길 한마디" rows={3} maxLength={1000} />
         </label>
 
         <div className="field-row">
@@ -217,6 +219,19 @@ export default function PostFormPage() {
             </label>
           </div>
           {showImage && <ImagePicker value={form.image_url} onChange={(url) => set('image_url', url)} />}
+        </div>
+
+        <div className="field share-field">
+          <div className="field-label-row">
+            <span className="field-label">
+              피드에 공개
+              <small className="hint-inline">{form.is_public ? '다른 사용자가 보고 좋아요·댓글을 남길 수 있어요' : '나만 볼 수 있어요'}</small>
+            </span>
+            <label className="switch">
+              <input type="checkbox" checked={form.is_public} onChange={(e) => set('is_public', e.target.checked)} />
+              <span className="slider" />
+            </label>
+          </div>
         </div>
 
         <div className="form-actions">

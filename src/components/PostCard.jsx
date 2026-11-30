@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Bell, Clock } from 'lucide-react'
+import { Bell, Clock, Globe, Heart, MessageCircle } from 'lucide-react'
 import CheckButton from './CheckButton'
 import { formatTimeRange, remindLabel } from '../lib/date'
 
@@ -27,7 +27,12 @@ export default function PostCard({ post, onToggle, variant = 'card' }) {
           )}
         </div>
         <p className="post-title">{post.title}</p>
-        {variant === 'card' && post.content && <p className="post-content">{post.content}</p>}
+        {variant === 'card' && post.caption && <p className="post-content">{post.caption}</p>}
+        {post.is_public && (
+          <p className="post-social">
+            <Globe size={12} /> 공개 · <Heart size={12} /> {post.likes_count} · <MessageCircle size={12} /> {post.comment_count ?? 0}
+          </p>
+        )}
       </div>
       {post.image_url && <img className="post-thumb" src={post.image_url} alt="" loading="lazy" />}
     </Link>

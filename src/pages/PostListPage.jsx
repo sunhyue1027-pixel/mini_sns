@@ -4,6 +4,7 @@ import { ArrowDownWideNarrow, ArrowUpWideNarrow, LayoutGrid, List, ListTodo, Plu
 import PageHeader from '../components/PageHeader'
 import PostCard from '../components/PostCard'
 import { useToast } from '../context/ToastContext'
+import { useAuth } from '../context/AuthContext'
 import { fetchAllPosts, fetchCategories, setPostDone } from '../lib/api'
 import { formatDateKo, relativeDay, sortKey, todayKey } from '../lib/date'
 
@@ -16,6 +17,7 @@ const STATUS = [
 /** 게시물(일정) 목록 - 조회 / 완료 체크 / 정렬 */
 export default function PostListPage() {
   const toast = useToast()
+  const { profile } = useAuth()
   const [posts, setPosts] = useState([])
   const [categories, setCategories] = useState([])
   const [loading, setLoading] = useState(true)
@@ -27,7 +29,7 @@ export default function PostListPage() {
 
   const load = useCallback(async () => {
     try {
-      const [p, c] = await Promise.all([fetchAllPosts(), fetchCategories()])
+      const [p, c] = await Promise.all([fetchAllPosts(profile.id), fetchCategories(profile.id)])
       setPosts(p)
       setCategories(c)
     } catch (e) {
@@ -35,7 +37,7 @@ export default function PostListPage() {
     } finally {
       setLoading(false)
     }
-  }, [toast])
+  }, [toast, profile.id])
 
   useEffect(() => {
     load()

@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Bell, BellRing, CalendarRange, ChevronRight, KeyRound, LogOut, Moon, Palette, Plus, Tags, Trash2, UserPen } from 'lucide-react'
+import { Bell, BellRing, CalendarRange, Camera, ChevronRight, KeyRound, LogOut, Moon, Palette, Plus, Tags, Trash2, UserPen } from 'lucide-react'
+import Avatar from '../components/Avatar'
 import PageHeader from '../components/PageHeader'
 import { PRESET_COLORS } from './PostFormPage'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
-import { createCategory, deleteCategory, fetchCategories, fetchStats, updateProfile } from '../lib/api'
+import { createCategory, deleteCategory, fetchCategories, fetchStats, updateProfile, uploadAvatar } from '../lib/api'
 import { supabase } from '../lib/supabase'
 import { REMIND_OPTIONS } from '../lib/date'
 
@@ -12,7 +13,7 @@ import { REMIND_OPTIONS } from '../lib/date'
 export default function MyPage() {
   const { profile, setProfile, signOut, user } = useAuth()
   const toast = useToast()
-  const [stats, setStats] = useState({ posts: 0, done: 0, memos: 0 })
+  const [stats, setStats] = useState({ posts: 0, done: 0, memos: 0, shared: 0 })
   const [open, setOpen] = useState(null) // 'profile' | 'password' | 'categories'
   const [edit, setEdit] = useState(null)
   const [password, setPassword] = useState('')
@@ -20,10 +21,28 @@ export default function MyPage() {
   const [newCat, setNewCat] = useState({ name: '', color: PRESET_COLORS[4] })
   const [permission, setPermission] = useState(() => ('Notification' in window ? Notification.permission : 'unsupported'))
 
+  const [uploading, setUploading] = useState(false)
+
   useEffect(() => {
-    fetchStats().then(setStats).catch(() => {})
-    fetchCategories().then(setCategories).catch(() => {})
-  }, [])
+    fetchStats(profile.id).then(setStats).catch(() => {})
+    fetchCategories(profile.id).then(setCategories).catch(() => {})
+  }, [profile.id])
+
+  // 프로필 사진 업로드 (Supabase Storage → avatar_url 저장)
+  const onAvatarFile = async (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    setUploading(true)
+    try {
+      const url = await uploadAvatar(user.id, file)
+      await patch({ avatar_url: url }, '프로필 사진을 바꿨어요')
+    } catch (err) {
+      toast(err.message, 'error')
+    } finally {
+      setUploading(false)
+    }
+  }
 
   const patch = async (values, message) => {
     try {
@@ -94,14 +113,21 @@ export default function MyPage() {
       <PageHeader title="마이페이지" />
 
       <section className="profile-card">
-        <div className="avatar" style={{ background: profile.avatar_color }}>
-          {profile.display_name.slice(0, 1)}
-        </div>
+        <label className={`avatar-upload${uploading ? ' busy' : ''}`} title="프로필 사진 변경">
+          <Avatar user={profile} size={76} className="avatar-lg" />
+          <span className="avatar-cam"><Camera size={15} /></span>
+          <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={onAvatarFile} disabled={uploading} aria-label="프로필 사진 업로드" />
+        </label>
         <div className="profile-info">
           <h2>{profile.display_name}</h2>
           {profile.bio && <p className="bio">{profile.bio}</p>}
+          {profile.avatar_url && (
+            <button type="button" className="link-btn" onClick={() => patch({ avatar_url: null }, '기본 프로필로 바꿨어요')}>
+              사진 삭제
+            </button>
+          )}
           <p className="muted small-text">
-            {profile.email} · {provider === 'email' ? '이메일' : provider} 계정 · {joined.getFullYear()}.{joined.getMonth() + 1}.{joined.getDate()} 가입
+            {user?.email} ·{provider === 'email' ? '이메일' : provider} 계정 · {joined.getFullYear()}.{joined.getMonth() + 1}.{joined.getDate()} 가입
           </p>
         </div>
       </section>
@@ -120,8 +146,8 @@ export default function MyPage() {
           <span>달성률</span>
         </div>
         <div>
-          <strong>{stats.memos}</strong>
-          <span>메모</span>
+          <strong>{stats.shared}</strong>
+          <span>피드 공유</span>
         </div>
       </section>
 

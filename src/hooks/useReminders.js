@@ -38,6 +38,7 @@ export function useReminders(profile) {
       const { data } = await supabase
         .from('moon_posts')
         .select('id, title, start_date, start_time, remind_minutes')
+        .eq('user_id', profileId)
         .eq('is_done', false)
         .not('remind_minutes', 'is', null)
         .gte('start_date', toKey(new Date(now)))

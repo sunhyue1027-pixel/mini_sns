@@ -5,6 +5,7 @@ import { useAuth } from './context/AuthContext'
 import { useReminders } from './hooks/useReminders'
 import AuthPage from './pages/AuthPage'
 import CalendarPage from './pages/CalendarPage'
+import FeedPage from './pages/FeedPage'
 import MemoPage from './pages/MemoPage'
 import MyPage from './pages/MyPage'
 import PostDetailPage from './pages/PostDetailPage'
@@ -32,6 +33,7 @@ export default function App() {
           <Route path="/posts/new" element={<PostFormPage />} />
           <Route path="/posts/:id" element={<PostDetailPage key={location.pathname} />} />
           <Route path="/posts/:id/edit" element={<PostFormPage />} />
+          <Route path="/feed" element={<FeedPage />} />
           <Route path="/memos" element={<MemoPage />} />
           <Route path="/my" element={<MyPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

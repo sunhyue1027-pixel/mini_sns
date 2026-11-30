@@ -1,0 +1,49 @@
+# MO:ON · 스케쥴 관리
+
+캘린더와 스케쥴을 카테고리별로 정리하는 모바일 중심 일정 관리 서비스입니다.
+
+- **배포 주소**: https://sunhyue1027-pixel.github.io/mini_sns/
+- **기술 스택**: React 19 · Vite · React Router(HashRouter) · Supabase(Auth + Postgres) · lucide-react
+
+## 페이지 구성
+
+| 페이지 | 경로 | 주요 기능 |
+| --- | --- | --- |
+| 로그인/회원가입 | (비로그인 시) | 탭 전환, 이메일 로그인, SNS 로그인 버튼(카카오/Google/GitHub) 세로 나열 |
+| 캘린더(홈) | `#/` | 월간 캘린더, 오늘 날짜 강조, 일정별 컬러, 오늘의 진행률, 날짜별 완료 체크 |
+| 일정 목록 | `#/posts` | 카드/리스트 보기, 날짜·시간순 정렬, 상태·카테고리 필터, 완료 체크 |
+| 일정 상세 | `#/posts/:id` | 상세정보, 완료 변경, 수정/삭제, 투두리스트 |
+| 일정 작성/수정 | `#/posts/new` | 날짜·시간 선택, 사용자 지정 컬러, 카테고리, 알림, Unsplash 이미지 |
+| 메모장 | `#/memos` | 메모 작성/수정/삭제, 카드형 목록, 작성 날짜 |
+| 마이페이지 | `#/my` | 프로필/회원정보 수정, 알림 설정, 다크모드·주 시작 요일, 카테고리 관리, 로그아웃 |
+
+## 데이터베이스 (Supabase)
+
+| 테이블 | 설명 |
+| --- | --- |
+| `moon_users` | 사용자 번호(자동 증가), @사용자명, 이메일, 표시 이름, 가입일 + 설정값. 비밀번호는 Supabase Auth가 암호화 저장 |
+| `moon_posts` | 일정(게시물): `id`, `user_id`, `created_at`, `image_url`, 제목, 내용, 날짜/시간, 컬러, 카테고리, 알림, 완료 여부 |
+| `moon_categories` | 사용자별 카테고리 + 색상 (가입 시 기본 4개 생성) |
+| `moon_todos` | 일정별 투두리스트 |
+| `moon_memos` | 개인 메모 |
+
+- 한 사용자가 여러 일정을 작성(1:N), 모든 테이블에 RLS 적용 → 본인 데이터만 조회/수정 가능
+- 회원가입 시 트리거(`moon_handle_new_user`)가 프로필과 기본 카테고리를 자동 생성
+
+### 게시물 이미지 작성 방식
+1. 내용 입력 → 2. Unsplash 랜덤 이미지 6장 표시 → 3. 선택(새로고침으로 다른 이미지) → 4. 선택한 링크를 `image_url`에 저장
+
+`VITE_UNSPLASH_ACCESS_KEY`가 없으면 Picsum(Unsplash 사진 기반) 랜덤 이미지로 대체됩니다.
+
+## 로컬 실행
+
+```bash
+cp .env.example .env   # 값 채우기
+npm install
+npm run dev
+```
+
+## 배포
+
+`main` 브랜치에 push하면 GitHub Actions(`.github/workflows/deploy.yml`)가 빌드 후 GitHub Pages에 자동 배포합니다.
+저장소 Secrets: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, (선택) `VITE_UNSPLASH_ACCESS_KEY`

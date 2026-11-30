@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Eye, EyeOff, Lock, Mail, AtSign, UserRound } from 'lucide-react'
+import { Eye, EyeOff, Lock, Mail, UserRound } from 'lucide-react'
 import { supabase, APP_URL } from '../lib/supabase'
 import { useToast } from '../context/ToastContext'
 
@@ -24,7 +24,7 @@ export default function AuthPage() {
   const [showPw, setShowPw] = useState(false)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
-  const [form, setForm] = useState({ email: '', password: '', password2: '', displayName: '', username: '' })
+  const [form, setForm] = useState({ email: '', password: '', password2: '', displayName: '' })
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
 
   const submit = async (e) => {
@@ -33,8 +33,6 @@ export default function AuthPage() {
     if (tab === 'signup') {
       if (form.password.length < 6) return toast('비밀번호는 6자 이상이어야 해요', 'error')
       if (form.password !== form.password2) return toast('비밀번호가 서로 달라요', 'error')
-      if (form.username && !/^[a-zA-Z0-9_]{3,20}$/.test(form.username))
-        return toast('사용자명은 영문/숫자/_ 3~20자로 입력해 주세요', 'error')
     }
     setBusy(true)
     try {
@@ -48,7 +46,7 @@ export default function AuthPage() {
           password: form.password,
           options: {
             emailRedirectTo: APP_URL,
-            data: { display_name: form.displayName.trim(), username: form.username.trim() },
+            data: { display_name: form.displayName.trim() },
           },
         })
         if (error) throw error
@@ -104,11 +102,7 @@ export default function AuthPage() {
             <>
               <label className="input-icon">
                 <UserRound size={18} aria-hidden />
-                <input value={form.displayName} onChange={set('displayName')} placeholder="표시 이름 (예: 배서은)" required maxLength={20} />
-              </label>
-              <label className="input-icon">
-                <AtSign size={18} aria-hidden />
-                <input value={form.username} onChange={set('username')} placeholder="사용자명 (영문/숫자, 선택)" maxLength={20} autoCapitalize="none" />
+                <input value={form.displayName} onChange={set('displayName')} placeholder="이름 (예: 배서은)" required maxLength={20} />
               </label>
             </>
           )}

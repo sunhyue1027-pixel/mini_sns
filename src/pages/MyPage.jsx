@@ -32,21 +32,20 @@ export default function MyPage() {
       if (message) toast(message)
       return true
     } catch (e) {
-      toast(e.code === '23505' ? '이미 사용 중인 사용자명이에요' : e.message, 'error')
+      toast(e.message, 'error')
       return false
     }
   }
 
   const toggleSection = (key) => {
     setOpen((cur) => (cur === key ? null : key))
-    if (key === 'profile') setEdit({ display_name: profile.display_name, username: profile.username, bio: profile.bio ?? '', avatar_color: profile.avatar_color })
+    if (key === 'profile') setEdit({ display_name: profile.display_name, bio: profile.bio ?? '', avatar_color: profile.avatar_color })
   }
 
   const saveProfile = async (e) => {
     e.preventDefault()
-    if (!edit.display_name.trim()) return toast('표시 이름을 입력해 주세요', 'error')
-    if (!/^[a-zA-Z0-9_]{3,20}$/.test(edit.username)) return toast('사용자명은 영문/숫자/_ 3~20자예요', 'error')
-    if (await patch({ ...edit, display_name: edit.display_name.trim(), username: edit.username.toLowerCase() }, '프로필을 저장했어요')) setOpen(null)
+    if (!edit.display_name.trim()) return toast('이름을 입력해 주세요', 'error')
+    if (await patch({ ...edit, display_name: edit.display_name.trim() }, '프로필을 저장했어요')) setOpen(null)
   }
 
   const changePassword = async (e) => {
@@ -100,7 +99,6 @@ export default function MyPage() {
         </div>
         <div className="profile-info">
           <h2>{profile.display_name}</h2>
-          <p className="handle">@{profile.username}</p>
           {profile.bio && <p className="bio">{profile.bio}</p>}
           <p className="muted small-text">
             {profile.email} · {provider === 'email' ? '이메일' : provider} 계정 · {joined.getFullYear()}.{joined.getMonth() + 1}.{joined.getDate()} 가입
@@ -138,12 +136,8 @@ export default function MyPage() {
           {open === 'profile' && edit && (
             <form className="setting-panel form" onSubmit={saveProfile}>
               <label className="field">
-                <span className="field-label">표시 이름</span>
+                <span className="field-label">이름</span>
                 <input value={edit.display_name} onChange={(e) => setEdit({ ...edit, display_name: e.target.value })} maxLength={20} />
-              </label>
-              <label className="field">
-                <span className="field-label">사용자명 (@)</span>
-                <input value={edit.username} onChange={(e) => setEdit({ ...edit, username: e.target.value })} maxLength={20} autoCapitalize="none" />
               </label>
               <label className="field">
                 <span className="field-label">한 줄 소개</span>

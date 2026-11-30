@@ -21,7 +21,7 @@
 
 | 테이블 | 설명 |
 | --- | --- |
-| `moon_users` | 사용자 번호(자동 증가), @사용자명, 이메일, 표시 이름, 가입일 + 설정값. 비밀번호는 Supabase Auth가 암호화 저장 |
+| `moon_users` | 사용자 번호(자동 증가), 이메일, 이름, 가입일 + 설정값. 비밀번호는 Supabase Auth가 암호화 저장 |
 | `moon_posts` | 일정(게시물): `id`, `user_id`, `created_at`, `image_url`, 제목, 내용, 날짜/시간, 컬러, 카테고리, 알림, 완료 여부 |
 | `moon_categories` | 사용자별 카테고리 + 색상 (가입 시 기본 4개 생성) |
 | `moon_todos` | 일정별 투두리스트 |

@@ -11,7 +11,7 @@ import { formatDateLong, monthGrid, sortKey, toKey, todayKey, WEEK } from '../li
 export default function CalendarPage() {
   const { profile } = useAuth()
   const toast = useToast()
-  const weekStart = profile?.week_start ?? 0
+  const weekStart = 1 // 한 주의 시작은 월요일로 고정
   const today = todayKey()
 
   const [cursor, setCursor] = useState(() => {

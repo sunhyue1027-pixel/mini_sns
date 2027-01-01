@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Bell, BellRing, CalendarRange, Camera, ChevronRight, KeyRound, LogOut, Moon, Palette, Plus, Tags, Trash2, UserPen } from 'lucide-react'
+import { Bell, BellRing, CalendarRange, Camera, ChevronRight, KeyRound, LogOut, Moon, Plus, Tags, Trash2, UserPen } from 'lucide-react'
 import Avatar from '../components/Avatar'
+import ColorPicker from '../components/ColorPicker'
 import PageHeader from '../components/PageHeader'
 import { PRESET_COLORS } from './PostFormPage'
 import { useAuth } from '../context/AuthContext'
@@ -265,14 +266,6 @@ export default function MyPage() {
             <span className="slider" />
           </label>
         </li>
-        <li className="setting-row static">
-          <span className="setting-icon cream"><Palette size={18} /></span>
-          <span className="setting-label">한 주의 시작</span>
-          <div className="segmented small">
-            <button type="button" className={profile.week_start === 0 ? 'on' : ''} onClick={() => patch({ week_start: 0 })}>일요일</button>
-            <button type="button" className={profile.week_start === 1 ? 'on' : ''} onClick={() => patch({ week_start: 1 })}>월요일</button>
-          </div>
-        </li>
         <li>
           <button type="button" className="setting-row" onClick={() => toggleSection('categories')} aria-expanded={open === 'categories'}>
             <span className="setting-icon pink"><Tags size={18} /></span>
@@ -292,10 +285,11 @@ export default function MyPage() {
                 ))}
               </ul>
               <div className="inline-create">
-                <input type="color" value={newCat.color} onChange={(e) => setNewCat({ ...newCat, color: e.target.value })} aria-label="카테고리 색상" />
+                <span className="inline-color" style={{ background: newCat.color }} aria-hidden />
                 <input value={newCat.name} onChange={(e) => setNewCat({ ...newCat, name: e.target.value })} placeholder="새 카테고리" maxLength={12} />
                 <button type="button" className="chip-btn primary" onClick={addCat}><Plus size={14} /> 추가</button>
               </div>
+              <ColorPicker value={newCat.color} onChange={(c) => setNewCat({ ...newCat, color: c })} />
             </div>
           )}
         </li>

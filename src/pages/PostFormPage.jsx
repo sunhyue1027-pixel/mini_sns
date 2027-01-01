@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Check, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
+import ColorPicker from '../components/ColorPicker'
 import ImagePicker from '../components/ImagePicker'
 import PlaceSearch from '../components/PlaceSearch'
 import PageHeader from '../components/PageHeader'
@@ -176,35 +177,21 @@ export default function PostFormPage() {
             )}
           </div>
           {newCat && (
-            <div className="inline-create">
-              <input type="color" value={newCat.color} onChange={(e) => setNewCat({ ...newCat, color: e.target.value })} aria-label="카테고리 색상" />
-              <input value={newCat.name} onChange={(e) => setNewCat({ ...newCat, name: e.target.value })} placeholder="카테고리 이름" maxLength={12} autoFocus />
-              <button type="button" className="chip-btn primary" onClick={addCategory}>추가</button>
-              <button type="button" className="chip-btn" onClick={() => setNewCat(null)}>취소</button>
-            </div>
+            <>
+              <div className="inline-create">
+                <span className="inline-color" style={{ background: newCat.color }} aria-hidden />
+                <input value={newCat.name} onChange={(e) => setNewCat({ ...newCat, name: e.target.value })} placeholder="카테고리 이름" maxLength={12} autoFocus />
+                <button type="button" className="chip-btn primary" onClick={addCategory}>추가</button>
+                <button type="button" className="chip-btn" onClick={() => setNewCat(null)}>취소</button>
+              </div>
+              <ColorPicker value={newCat.color} onChange={(c) => setNewCat({ ...newCat, color: c })} />
+            </>
           )}
         </div>
 
         <div className="field">
           <span className="field-label">컬러</span>
-          <div className="swatches">
-            {PRESET_COLORS.map((c) => (
-              <button
-                key={c}
-                type="button"
-                className={`swatch${form.color.toLowerCase() === c.toLowerCase() ? ' on' : ''}`}
-                style={{ background: c }}
-                onClick={() => set('color', c)}
-                aria-label={`색상 ${c}`}
-              >
-                {form.color.toLowerCase() === c.toLowerCase() && <Check size={16} strokeWidth={3} />}
-              </button>
-            ))}
-            <label className="swatch custom" title="직접 선택" style={{ background: form.color }}>
-              <input type="color" value={form.color} onChange={(e) => set('color', e.target.value)} aria-label="사용자 지정 색상" />
-              <Plus size={16} />
-            </label>
-          </div>
+          <ColorPicker value={form.color} onChange={(c) => set('color', c)} />
         </div>
 
         <label className="field">

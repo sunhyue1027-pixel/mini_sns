@@ -60,7 +60,8 @@
 .diary-cell:hover { transform: translateY(-2px); }
 .diary-cell.other { opacity: 0.35; }
 .diary-cell.today { border-color: var(--cyan-strong); }
-.diary-cell.has:not(.photo) { background: color-mix(in srgb, var(--pink-strong) 22%, var(--surface)); }
+.diary-cell.has:not(.photo) { background-color: var(--cyan-soft); }
+.diary-cell.drawing { background-color: #fff; background-size: contain; background-repeat: no-repeat; box-shadow: inset 0 0 0 1px var(--line); }
 .diary-num { position: absolute; top: 4px; left: 6px; font-size: 11.5px; font-weight: 700; color: var(--ink-2); }
 .diary-cell.photo .diary-num { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55); }
 .diary-cell.photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0.28), transparent 45%); }
@@ -75,6 +76,7 @@
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12); text-decoration: none; scroll-snap-align: start;
   display: flex; flex-direction: column; gap: 4px; transition: transform 0.15s;
 }
+.polaroid img.is-drawing { object-fit: contain; background: #fff; }
 .polaroid img, .polaroid-blank { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 2px; background: #f4efe6; display: grid; place-items: center; font-size: 34px; }
 .polaroid strong { font-family: var(--hand); font-size: 17px; line-height: 1.1; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .polaroid small { font-size: 11px; color: #8a8a8a; }
@@ -83,33 +85,24 @@
 .polaroid.tilt-2 { transform: rotate(-0.5deg); }
 .polaroid:hover { transform: rotate(0) translateY(-3px); }
 
-/* ---- 일기장 보기 ---- */
+/* ---- 일기장 보기: 줄 없는 기본 흰 종이 ---- */
 .diary-day-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
 .diary-day-nav .hand { font-size: 21px; font-weight: 700; color: var(--ink); }
 .diary-sheet {
-  padding: 26px 22px 30px 34px; min-height: 60vh;
-  background-image: repeating-linear-gradient(180deg, transparent 0 31px, var(--paper-line) 31px 32px);
-  background-position: 0 14px;
+  position: relative; padding: 28px 24px 32px; min-height: 60vh; border-radius: 6px;
+  background: #fff; color: #2b2b2b; border: 1px solid #e8edf2;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 28px rgba(40, 90, 140, 0.08);
 }
-.binder { position: absolute; left: 12px; top: 18px; bottom: 18px; width: 8px; background: radial-gradient(circle, var(--line) 3.5px, transparent 4px) 0 0 / 8px 26px repeat-y; }
-.diary-stamps { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
-.stamp { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--cyan-soft); color: var(--cyan-deep); border: 1.5px dashed currentColor; }
-.stamp.pink { background: #fff; color: var(--cyan-deep); }
-.stamp em { font-style: normal; font-size: 16px; }
-:root[data-theme='dark'] .stamp { color: var(--cyan); }
-:root[data-theme='dark'] .stamp.pink { color: var(--pink-strong); }
 .diary-photo { position: relative; margin: 8px auto 22px; padding: 10px 10px 30px; background: #fff; width: min(100%, 360px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12); transform: rotate(-1.5deg); }
 .diary-photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
-.diary-title { font-size: 28px; line-height: 1.2; margin-bottom: 8px; color: var(--ink); }
-.diary-text { font-size: 21px; line-height: 32px; white-space: pre-wrap; word-break: keep-all; color: var(--ink); }
+.diary-title { font-size: 28px; line-height: 1.2; margin-bottom: 10px; color: #2b2b2b; }
+.diary-text { font-size: 21px; line-height: 1.6; white-space: pre-wrap; word-break: keep-all; color: #2b2b2b; }
+.diary-drawing { display: block; width: 100%; margin-top: 18px; }
 .diary-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 60px 0; text-align: center; }
+.diary-empty .muted { color: #8a929c; }
 
 /* ---- 일기 쓰기 ---- */
-.emoji-pick { display: flex; gap: 8px; flex-wrap: wrap; }
-.emoji-pick button { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 58px; padding: 8px 0 6px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); transition: transform 0.12s; }
-.emoji-pick button em { font-style: normal; font-size: 22px; }
-.emoji-pick button small { font-size: 11.5px; color: var(--muted); font-weight: 600; }
-.emoji-pick button.on { border-color: var(--pink-strong); background: var(--pink); transform: translateY(-2px); }
+textarea.plain-paper { font-size: 20px; line-height: 1.6 !important; background: #fff !important; color: #2b2b2b; }
 .photo-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .photo-action { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 64px; border-radius: 14px; border: 1.5px dashed var(--line); background: var(--surface); font-size: 13.5px; font-weight: 700; color: var(--ink-2); cursor: pointer; }
 .photo-action input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
@@ -117,11 +110,26 @@
 .diary-photo-edit { position: relative; width: min(100%, 320px); padding: 8px 8px 24px; background: #fff; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12); transform: rotate(-1deg); }
 .diary-photo-edit img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
 .diary-photo-edit .icon-btn { position: absolute; top: 14px; right: 14px; background: rgba(255, 255, 255, 0.92); color: #333; }
-textarea.lined {
-  font-size: 20px; line-height: 32px !important; padding-top: 6px !important;
-  background: var(--paper) repeating-linear-gradient(180deg, transparent 0 31px, var(--paper-line) 31px 32px) !important;
-  background-attachment: local !important;
+
+/* ---- 연필 그림판 ---- */
+.drawing-pad { display: flex; flex-direction: column; gap: 10px; }
+.drawing-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.drawing-tools .segmented button { gap: 4px; }
+.drawing-actions { display: flex; gap: 4px; }
+.drawing-actions .icon-btn:disabled { opacity: 0.35; }
+.drawing-colors { display: flex; gap: 8px; }
+.drawing-color { width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1); transition: transform 0.12s; }
+.drawing-color.on { transform: scale(1.12); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--cyan-strong); }
+.drawing-sizes { display: flex; gap: 4px; padding: 3px; border-radius: 12px; background: var(--cream-deep); }
+.drawing-sizes button { display: grid; place-items: center; width: 32px; height: 28px; border-radius: 9px; }
+.drawing-sizes button i { display: block; border-radius: 50%; background: var(--ink-2); }
+.drawing-sizes button.on { background: var(--surface); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06); }
+.drawing-canvas-wrap { width: 100%; }
+.drawing-canvas {
+  display: block; width: 100%; border-radius: 6px; background: #fff; border: 1px solid #e3e9ef;
+  box-shadow: 0 6px 18px rgba(40, 90, 140, 0.07); touch-action: none; cursor: crosshair;
 }
+.drawing-canvas.erasing { cursor: cell; }
 
 /* ---- 공용: 날짜 이동 / 빠른 링크 ---- */
 .day-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }

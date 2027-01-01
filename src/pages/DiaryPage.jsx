@@ -6,7 +6,6 @@ import RecordTabs from '../components/RecordTabs'
 import { useToast } from '../context/ToastContext'
 import { fetchDiariesInRange, fetchRecentDiaries } from '../lib/api'
 import { formatDateKo, monthGrid, toKey, todayKey } from '../lib/date'
-import { moodOf } from '../lib/diary'
 
 const WEEK_MON = ['월', '화', '수', '목', '금', '토', '일']
 
@@ -80,13 +79,13 @@ export default function DiaryPage() {
               <button
                 key={key}
                 type="button"
-                className={['diary-cell', other && 'other', key === today && 'today', entry && 'has', entry?.image_url && 'photo'].filter(Boolean).join(' ')}
-                style={entry?.image_url ? { backgroundImage: `url(${entry.image_url})` } : undefined}
+                className={['diary-cell', other && 'other', key === today && 'today', entry && 'has', entry?.image_url && 'photo', !entry?.image_url && entry?.drawing_url && 'drawing'].filter(Boolean).join(' ')}
+                style={entry?.image_url || entry?.drawing_url ? { backgroundImage: `url(${entry.image_url || entry.drawing_url})` } : undefined}
                 onClick={() => open(key)}
                 aria-label={`${formatDateKo(key)} ${entry ? '일기 보기' : '일기 쓰기'}`}
               >
                 <span className="diary-num">{d.getDate()}</span>
-                {entry && !entry.image_url && <span className="diary-mood">{moodOf(entry.mood)?.emoji ?? '📝'}</span>}
+                {entry && !entry.image_url && !entry.drawing_url && <span className="diary-mood">📝</span>}
               </button>
             )
           })}
@@ -105,7 +104,7 @@ export default function DiaryPage() {
         <div className="polaroid-row">
           {recent.map((d, i) => (
             <Link key={d.id} to={`/diary/${d.entry_date}`} className={`polaroid tilt-${i % 3}`}>
-              {d.image_url ? <img src={d.image_url} alt="" loading="lazy" /> : <span className="polaroid-blank">{moodOf(d.mood)?.emoji ?? '📝'}</span>}
+              {d.image_url || d.drawing_url ? <img src={d.image_url || d.drawing_url} alt="" loading="lazy" className={d.image_url ? '' : 'is-drawing'} /> : <span className="polaroid-blank">📝</span>}
               <strong>{d.title || formatDateKo(d.entry_date)}</strong>
               <small>{formatDateKo(d.entry_date)}</small>
             </Link>

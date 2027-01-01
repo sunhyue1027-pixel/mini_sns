@@ -141,7 +141,7 @@ export const fetchDiariesInRange = async (from, to) =>
   check(
     await supabase
       .from('moon_diaries')
-      .select('id, entry_date, title, content, image_url, mood, weather')
+      .select('id, entry_date, title, content, image_url, drawing_url')
       .gte('entry_date', from)
       .lte('entry_date', to)
       .order('entry_date'),
@@ -171,6 +171,14 @@ export async function uploadDiaryImage(authId, file) {
   const ext = (file.name.split('.').pop() || 'jpg').toLowerCase()
   const path = `${authId}/diary-${Date.now()}.${ext}`
   const { error } = await supabase.storage.from('moon-feed').upload(path, file, { contentType: file.type })
+  if (error) throw error
+  return supabase.storage.from('moon-feed').getPublicUrl(path).data.publicUrl
+}
+
+/** 일기장에 연필로 그린 그림(PNG) 업로드 */
+export async function uploadDiaryDrawing(authId, blob) {
+  const path = `${authId}/drawing-${Date.now()}.png`
+  const { error } = await supabase.storage.from('moon-feed').upload(path, blob, { contentType: 'image/png' })
   if (error) throw error
   return supabase.storage.from('moon-feed').getPublicUrl(path).data.publicUrl
 }

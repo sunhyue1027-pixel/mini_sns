@@ -5,7 +5,6 @@ import PageHeader from '../components/PageHeader'
 import { useToast } from '../context/ToastContext'
 import { deleteDiary, fetchDiary } from '../lib/api'
 import { formatDateLong, fromKey, toKey } from '../lib/date'
-import { moodOf, weatherOf } from '../lib/diary'
 
 const shift = (key, n) => {
   const d = fromKey(key)
@@ -41,9 +40,6 @@ export default function DiaryViewPage() {
     }
   }
 
-  const mood = moodOf(diary?.mood)
-  const weather = weatherOf(diary?.weather)
-
   return (
     <div className="page diary-view-page">
       <PageHeader
@@ -73,33 +69,19 @@ export default function DiaryViewPage() {
         </button>
       </div>
 
-      <article className="diary-sheet paper">
-        <span className="binder" aria-hidden />
+      <article className="diary-sheet">
         {diary === undefined ? (
           <p className="muted center">불러오는 중...</p>
         ) : diary === null ? (
           <div className="diary-empty">
             <p className="hand big">아직 비어 있는 페이지예요</p>
-            <p className="muted small-text">사진 한 장과 짧은 글로 오늘을 남겨 보세요.</p>
+            <p className="muted small-text">글, 사진, 연필 그림으로 오늘을 남겨 보세요.</p>
             <Link to={`/diary/${date}/edit`} className="btn btn-primary">
               <PenLine size={18} /> 일기 쓰기
             </Link>
           </div>
         ) : (
           <>
-            <div className="diary-stamps">
-              {weather && (
-                <span className="stamp">
-                  <em>{weather.emoji}</em> {weather.label}
-                </span>
-              )}
-              {mood && (
-                <span className="stamp pink">
-                  <em>{mood.emoji}</em> {mood.label}
-                </span>
-              )}
-            </div>
-
             {diary.image_url && (
               <figure className="diary-photo">
                 <span className="tape tape-center" aria-hidden />
@@ -108,7 +90,8 @@ export default function DiaryViewPage() {
             )}
 
             {diary.title && <h2 className="diary-title hand">{diary.title}</h2>}
-            <p className="diary-text hand">{diary.content}</p>
+            {diary.content && <p className="diary-text hand">{diary.content}</p>}
+            {diary.drawing_url && <img className="diary-drawing" src={diary.drawing_url} alt="연필로 그린 그림" />}
           </>
         )}
       </article>

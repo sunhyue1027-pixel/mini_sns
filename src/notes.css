@@ -1,0 +1,75 @@
+/* =========================================================
+   메모: 아이폰 메모장 스타일 (폴더 → 메모 목록 → 편집)
+   ========================================================= */
+.notes-page {
+  --notes-accent: #e0a100;
+  --notes-bg: #f2f2f7;
+  --notes-cell: #ffffff;
+  --notes-sep: #e3e3e8;
+  --notes-sub: #8e8e93;
+  min-height: 100%;
+  padding-bottom: 80px;
+}
+:root[data-theme='dark'] .notes-page {
+  --notes-accent: #ffc53d;
+  --notes-bg: #000000;
+  --notes-cell: #1c1c1e;
+  --notes-sep: #38383a;
+  --notes-sub: #8e8e93;
+}
+.app-main:has(.notes-page) { background: var(--notes-bg, #f2f2f7); }
+:root[data-theme='dark'] .app-main:has(.notes-page) { background: #000; }
+
+.notes-topbar { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.notes-topbar-actions { display: flex; align-items: center; gap: 14px; }
+.notes-link { display: inline-flex; align-items: center; font-size: 17px; color: var(--notes-accent); }
+.notes-link.back { margin-left: -8px; }
+.notes-link.strong { font-weight: 700; }
+.notes-large-title { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; margin: 2px 0 10px; }
+
+.notes-search {
+  width: 100%; min-height: 36px !important; padding: 0 12px 0 34px !important; margin-bottom: 18px;
+  border: 0 !important; border-radius: 10px !important; font-size: 16px;
+  background: color-mix(in srgb, var(--notes-sub) 16%, transparent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238e8e93' stroke-width='2.2' stroke-linecap='round' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 11px center !important;
+  box-shadow: none !important;
+}
+
+.notes-group-title { font-size: 20px; font-weight: 800; margin: 4px 0 8px; }
+.notes-group { list-style: none; background: var(--notes-cell); border-radius: 12px; overflow: hidden; margin-bottom: 20px; }
+.notes-group > li + li { border-top: 0.5px solid var(--notes-sep); }
+.notes-row-wrap { display: flex; align-items: center; }
+.notes-row-wrap .notes-row { flex: 1; }
+.notes-row { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; color: var(--ink); text-decoration: none; }
+.notes-row:active, .note-item:active { background: color-mix(in srgb, var(--notes-sub) 14%, transparent); }
+.notes-icon { color: var(--notes-accent); flex: none; }
+.notes-row-label { flex: 1; font-size: 17px; }
+.notes-count { font-size: 17px; color: var(--notes-sub); }
+.notes-chev { color: #c4c4c7; }
+.notes-delete { display: grid; place-items: center; width: 26px; height: 26px; margin-left: 12px; border-radius: 50%; background: #ff3b30; color: #fff; flex: none; }
+
+.note-item { display: flex; flex-direction: column; gap: 3px; padding: 11px 16px; color: var(--ink); text-decoration: none; }
+.note-item strong { font-size: 17px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note-item span { font-size: 15px; color: var(--notes-sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note-item time { color: var(--ink-2); margin-right: 6px; }
+.notes-empty { padding: 40px 0; text-align: center; color: var(--notes-sub); font-size: 17px; }
+
+/* 하단 툴바 */
+.notes-toolbar {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--nav-h) + var(--safe-b));
+  width: min(100%, 720px); display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; padding: 6px 14px; z-index: 15;
+  background: color-mix(in srgb, var(--notes-bg) 88%, transparent); backdrop-filter: blur(16px); border-top: 0.5px solid var(--notes-sep);
+}
+.notes-toolbar-text { text-align: center; font-size: 12px; color: var(--ink); }
+.notes-tool { display: grid; place-items: center; width: 44px; height: 40px; color: var(--notes-accent); }
+
+/* 편집 화면 */
+.note-edit { display: flex; flex-direction: column; padding-bottom: 20px; }
+.app-main:has(.note-edit) { background: var(--notes-cell, #fff); }
+:root[data-theme='dark'] .app-main:has(.note-edit) { background: #1c1c1e; }
+.note-meta { text-align: center; font-size: 13px; color: var(--notes-sub); margin: 4px 0 8px; }
+.note-textarea {
+  flex: 1; min-height: 60vh !important; padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important;
+  font-size: 17px; line-height: 1.55 !important; resize: none !important;
+}
+.note-folder { display: flex; align-items: center; gap: 10px; padding-top: 10px; border-top: 0.5px solid var(--notes-sep); font-size: 14px; color: var(--notes-sub); }
+.note-folder select { flex: 1; min-height: 36px !important; font-size: 15px; }

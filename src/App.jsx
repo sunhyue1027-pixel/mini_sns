@@ -9,10 +9,9 @@ import DayPage from './pages/DayPage'
 import DiaryFormPage from './pages/DiaryFormPage'
 import DiaryPage from './pages/DiaryPage'
 import DiaryViewPage from './pages/DiaryViewPage'
-import FeedPage from './pages/FeedPage'
-import FeedDetailPage from './pages/FeedDetailPage'
-import FeedFormPage from './pages/FeedFormPage'
-import MemoPage from './pages/MemoPage'
+import MemoEditPage from './pages/MemoEditPage'
+import MemoFoldersPage from './pages/MemoFoldersPage'
+import MemoListPage from './pages/MemoListPage'
 import MyPage from './pages/MyPage'
 import PostDetailPage from './pages/PostDetailPage'
 import PostFormPage from './pages/PostFormPage'
@@ -29,7 +28,7 @@ export default function App() {
   if (!profile) return <Splash text="프로필을 준비하고 있어요..." />
 
   // 작성/수정 화면에서는 하단 탭을 숨겨 입력에 집중
-  const hideNav = /\/(posts|feed)\/(new|\d+\/edit)$|^\/diary\/[\d-]+\/edit$/.test(location.pathname)
+  const hideNav = /^\/posts\/(new|\d+\/edit)$|^\/diary\/[\d-]+\/edit$|^\/memos\/(new|\d+)$/.test(location.pathname)
 
   return (
     <div className={`app-shell${hideNav ? ' no-nav' : ''}`}>
@@ -40,16 +39,14 @@ export default function App() {
           <Route path="/posts/new" element={<PostFormPage />} />
           <Route path="/posts/:id" element={<PostDetailPage key={location.pathname} />} />
           <Route path="/posts/:id/edit" element={<PostFormPage />} />
-          <Route path="/feed" element={<FeedPage />} />
-          <Route path="/feed/new" element={<FeedFormPage />} />
-          <Route path="/feed/:id" element={<FeedDetailPage key={location.pathname} />} />
-          <Route path="/feed/:id/edit" element={<FeedFormPage />} />
           <Route path="/diary" element={<DiaryPage />} />
           <Route path="/diary/:date" element={<DiaryViewPage />} />
           <Route path="/diary/:date/edit" element={<DiaryFormPage key={location.pathname} />} />
           <Route path="/day" element={<DayPage />} />
           <Route path="/timetable" element={<TimetablePage />} />
-          <Route path="/memos" element={<MemoPage />} />
+          <Route path="/memos" element={<MemoFoldersPage />} />
+          <Route path="/memos/folder/:folderId" element={<MemoListPage key={location.pathname} />} />
+          <Route path="/memos/:id" element={<MemoEditPage />} />
           <Route path="/my" element={<MyPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

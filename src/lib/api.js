@@ -4,7 +4,6 @@ import { supabase } from './supabase'
 // moon_users 조회 가능한 컬럼 (이메일은 다른 사용자에게 숨김 처리되어 있어 제외)
 export const PROFILE_COLS =
   'id, auth_id, username, display_name, bio, avatar_color, avatar_url, notify_enabled, default_remind_minutes, theme, week_start, created_at'
-const AUTHOR = 'author:moon_users(id, display_name, avatar_url, avatar_color)'
 const POST_SELECT = '*, category:moon_categories(id, name, color)'
 
 /** 일정이 바뀌었음을 알림(리마인더 재예약 등) */
@@ -14,9 +13,6 @@ function check({ data, error }) {
   if (error) throw error
   return data
 }
-
-// comments:moon_comments(count) → [{count: n}] 형태를 숫자로 정리
-const withCount = (p) => (p ? { ...p, comment_count: p.comments?.[0]?.count ?? 0 } : p)
 
 /* ---------- 카테고리 ---------- */
 export const fetchCategories = async (userId) =>
@@ -79,77 +75,6 @@ export async function deletePost(id) {
   notifyPostsChanged()
 }
 
-/* ---------- SNS 피드 (인스타그램형, 일정과 별개) ---------- */
-const FEED_SELECT = `*, ${AUTHOR}, comments:moon_comments(count)`
-
-export const fetchFeeds = async ({ userId, limit = 30 } = {}) => {
-  let q = supabase.from('moon_feeds').select(FEED_SELECT).order('created_at', { ascending: false }).limit(limit)
-  if (userId) q = q.eq('user_id', userId)
-  return check(await q).map(withCount)
-}
-
-export const fetchFeed = async (id) =>
-  withCount(check(await supabase.from('moon_feeds').select(FEED_SELECT).eq('id', id).maybeSingle()))
-
-export async function saveFeed(userId, values, id) {
-  const payload = { ...values, user_id: userId }
-  const q = id ? supabase.from('moon_feeds').update(payload).eq('id', id) : supabase.from('moon_feeds').insert(payload)
-  return check(await q.select().single())
-}
-
-export const deleteFeed = async (id) => check(await supabase.from('moon_feeds').delete().eq('id', id))
-
-/** 피드 사진 업로드 → 공개 URL (Storage: moon-feed/{auth uid}/...) */
-export async function uploadFeedImage(authId, file) {
-  if (file.size > 5 * 1024 * 1024) throw new Error('5MB 이하의 이미지만 올릴 수 있어요')
-  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase()
-  const path = `${authId}/feed-${Date.now()}.${ext}`
-  const { error } = await supabase.storage.from('moon-feed').upload(path, file, { contentType: file.type })
-  if (error) throw error
-  return supabase.storage.from('moon-feed').getPublicUrl(path).data.publicUrl
-}
-
-// 좋아요는 likes_count 숫자로만 관리 → 내가 누른 게시물은 기기(localStorage)에 기억
-const LIKED_KEY = 'moon:liked-feeds'
-export const getLikedSet = () => new Set(JSON.parse(localStorage.getItem(LIKED_KEY) ?? '[]'))
-export async function toggleLike(feedId, like) {
-  const count = check(await supabase.rpc('moon_like_feed', { p_feed_id: feedId, p_delta: like ? 1 : -1 }))
-  const set = getLikedSet()
-  if (like) set.add(feedId)
-  else set.delete(feedId)
-  localStorage.setItem(LIKED_KEY, JSON.stringify([...set]))
-  return count
-}
-
-export const fetchComments = async (feedId) =>
-  check(await supabase.from('moon_comments').select(`*, ${AUTHOR}`).eq('feed_id', feedId).order('created_at'))
-
-export const addComment = async (userId, feedId, content) =>
-  check(
-    await supabase
-      .from('moon_comments')
-      .insert({ user_id: userId, feed_id: feedId, content })
-      .select(`*, ${AUTHOR}`)
-      .single(),
-  )
-
-export const deleteComment = async (id) => check(await supabase.from('moon_comments').delete().eq('id', id))
-
-/** 약속 장소가 있는 다가오는 내 일정 (피드 추천용) */
-export const fetchUpcomingPlaces = async (userId, fromKey) =>
-  check(
-    await supabase
-      .from('moon_posts')
-      .select('id, title, start_date, start_time, place_name, place_address, place_lat, place_lng, color')
-      .eq('user_id', userId)
-      .eq('is_done', false)
-      .not('place_lat', 'is', null)
-      .gte('start_date', fromKey)
-      .order('start_date')
-      .order('start_time', { nullsFirst: true })
-      .limit(5),
-  )
-
 /* ---------- 투두리스트 ---------- */
 export const addTodo = async (userId, postId, content) =>
   check(await supabase.from('moon_todos').insert({ user_id: userId, post_id: postId, content }).select().single())
@@ -163,13 +88,26 @@ export const deleteTodo = async (id) => check(await supabase.from('moon_todos').
 export const fetchMemos = async () =>
   check(await supabase.from('moon_memos').select('*').order('updated_at', { ascending: false }))
 
-export const createMemo = async (userId, title, content) =>
-  check(await supabase.from('moon_memos').insert({ user_id: userId, title, content }).select().single())
+export const fetchMemo = async (id) => check(await supabase.from('moon_memos').select('*').eq('id', id).maybeSingle())
 
-export const updateMemo = async (id, title, content) =>
-  check(await supabase.from('moon_memos').update({ title, content }).eq('id', id).select().single())
+export const createMemo = async (userId, title, content, folderId = null) =>
+  check(await supabase.from('moon_memos').insert({ user_id: userId, title, content, folder_id: folderId }).select().single())
+
+export const updateMemo = async (id, values) =>
+  check(await supabase.from('moon_memos').update({ ...values, updated_at: new Date().toISOString() }).eq('id', id).select().single())
 
 export const deleteMemo = async (id) => check(await supabase.from('moon_memos').delete().eq('id', id))
+
+/* ---------- 메모 폴더 (folder_id 가 null 이면 기본 '메모' 폴더) ---------- */
+export const fetchMemoFolders = async () => check(await supabase.from('moon_memo_folders').select('*').order('created_at'))
+
+export const createMemoFolder = async (userId, name) =>
+  check(await supabase.from('moon_memo_folders').insert({ user_id: userId, name }).select().single())
+
+export const renameMemoFolder = async (id, name) =>
+  check(await supabase.from('moon_memo_folders').update({ name }).eq('id', id).select().single())
+
+export const deleteMemoFolder = async (id) => check(await supabase.from('moon_memo_folders').delete().eq('id', id))
 
 /* ---------- 프로필 ---------- */
 export const fetchMyProfile = async (authId) =>
@@ -189,13 +127,13 @@ export async function uploadAvatar(authId, file) {
 }
 
 export async function fetchStats(userId) {
-  const [posts, done, memos, shared] = await Promise.all([
+  const [posts, done, memos, diaries] = await Promise.all([
     supabase.from('moon_posts').select('id', { count: 'exact', head: true }).eq('user_id', userId),
     supabase.from('moon_posts').select('id', { count: 'exact', head: true }).eq('user_id', userId).eq('is_done', true),
     supabase.from('moon_memos').select('id', { count: 'exact', head: true }),
-    supabase.from('moon_feeds').select('id', { count: 'exact', head: true }).eq('user_id', userId),
+    supabase.from('moon_diaries').select('id', { count: 'exact', head: true }),
   ])
-  return { posts: posts.count ?? 0, done: done.count ?? 0, memos: memos.count ?? 0, shared: shared.count ?? 0 }
+  return { posts: posts.count ?? 0, done: done.count ?? 0, memos: memos.count ?? 0, diaries: diaries.count ?? 0 }
 }
 
 /* ---------- 다이어리 (하루 1개) ---------- */

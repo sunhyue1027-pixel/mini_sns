@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Bell, CalendarDays, Clock, ImagePlus, MapPin, Pencil, Plus, Tag, Trash2, X } from 'lucide-react'
+import { Bell, CalendarDays, Clock, MapPin, Pencil, Plus, Tag, Trash2, X } from 'lucide-react'
 import CheckButton from '../components/CheckButton'
 import NearbyRecommendations from '../components/NearbyRecommendations'
 import PageHeader from '../components/PageHeader'
@@ -106,10 +106,6 @@ export default function PostDetailPage() {
     }
   }
 
-  const feedLink = hasPlace
-    ? `/feed/new?${new URLSearchParams({ place: post.place_name, lat: String(post.place_lat), lng: String(post.place_lng) })}`
-    : '/feed/new'
-
   return (
     <div className="page detail-page" style={{ '--tag-color': color }}>
       <PageHeader
@@ -177,9 +173,6 @@ export default function PostDetailPage() {
         <section className="detail-card">
           <div className="section-head">
             <h3>📍 {post.place_name} 근처 추천</h3>
-            <Link to={feedLink} className="chip-btn">
-              <ImagePlus size={14} /> 피드 쓰기
-            </Link>
           </div>
           <NearbyRecommendations place={{ name: post.place_name, lat: post.place_lat, lng: post.place_lng }} />
         </section>

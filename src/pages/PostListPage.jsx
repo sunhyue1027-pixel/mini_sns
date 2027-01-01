@@ -131,9 +131,6 @@ export default function PostListPage() {
         <div className="empty">
           <ListTodo size={36} aria-hidden />
           <p>조건에 맞는 일정이 없어요</p>
-          <Link to="/posts/new" className="btn btn-soft">
-            새 일정 만들기
-          </Link>
         </div>
       ) : (
         groups.map(([date, list]) => (

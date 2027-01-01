@@ -1,13 +1,12 @@
 import { NavLink } from 'react-router-dom'
 
-// '기록' 탭 안의 하위 메뉴: 다이어리 / 하루 일정 / 시간표 / 메모
-export const RECORD_PATHS = ['/diary', '/day', '/timetable', '/memos']
+// '기록' 탭 안의 하위 메뉴: 다이어리 / 하루 일정 / 시간표
+export const RECORD_PATHS = ['/diary', '/day', '/timetable']
 
 const TABS = [
   { to: '/diary', label: '다이어리' },
   { to: '/day', label: '하루 일정' },
   { to: '/timetable', label: '시간표' },
-  { to: '/memos', label: '메모' },
 ]
 
 export default function RecordTabs() {

@@ -3,10 +3,10 @@
    종이 질감 + 마스킹테이프 + 폴라로이드 느낌
    ========================================================= */
 :root {
-  --paper: #fffdf7;
-  --paper-line: #e9e2d3;
-  --tape: rgba(247, 182, 200, 0.75);
-  --tape-2: rgba(127, 219, 230, 0.7);
+  --paper: #ffffff;
+  --paper-line: #e3edf5;
+  --tape: rgba(142, 205, 244, 0.6);
+  --tape-2: rgba(190, 226, 250, 0.85);
   --hand: 'Gaegu', 'Pretendard Variable', cursive;
 }
 :root[data-theme='dark'] {
@@ -94,7 +94,7 @@
 .binder { position: absolute; left: 12px; top: 18px; bottom: 18px; width: 8px; background: radial-gradient(circle, var(--line) 3.5px, transparent 4px) 0 0 / 8px 26px repeat-y; }
 .diary-stamps { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
 .stamp { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--cyan-soft); color: var(--cyan-deep); border: 1.5px dashed currentColor; }
-.stamp.pink { background: var(--pink); color: #c2577a; }
+.stamp.pink { background: #fff; color: var(--cyan-deep); }
 .stamp em { font-style: normal; font-size: 16px; }
 :root[data-theme='dark'] .stamp { color: var(--cyan); }
 :root[data-theme='dark'] .stamp.pink { color: var(--pink-strong); }

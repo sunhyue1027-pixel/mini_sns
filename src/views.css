@@ -1,44 +1,44 @@
 /* =========================================================
-   캘린더 먼슬리 / 위클리 / 데일리 (참고: 연보라 모브 톤 일정 앱)
+   캘린더 먼슬리 / 위클리 / 데일리 (화이트 + 스카이블루)
    ========================================================= */
 :root {
-  --mauve: #b77faa;
-  --mauve-deep: #8e5a84;
-  --mauve-soft: #f3e6ef;
-  --mauve-tint: #ead5e4;
-  --mauve-card: #fbf5f9;
+  --sky: #4aa6e6;
+  --sky-deep: #1e6fa8;
+  --sky-soft: #edf6fd;
+  --sky-tint: #d9ecfa;
+  --sky-card: #ffffff;
 }
 :root[data-theme='dark'] {
-  --mauve: #c996bd;
-  --mauve-deep: #e2b8d7;
-  --mauve-soft: #2d2330;
-  --mauve-tint: #3a2c3b;
-  --mauve-card: #241d27;
+  --sky: #6bb8ee;
+  --sky-deep: #a9d6f7;
+  --sky-soft: #18293a;
+  --sky-tint: #203549;
+  --sky-card: #1b232a;
 }
 
 /* 보기 전환 */
-.view-switch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin-bottom: 14px; border-radius: 16px; background: var(--mauve-soft); }
-.view-switch button { min-height: 38px; border-radius: 12px; font-size: 13.5px; font-weight: 800; letter-spacing: 0.02em; color: var(--mauve-deep); opacity: 0.75; }
-.view-switch button.on { background: var(--mauve); color: #fff; opacity: 1; box-shadow: 0 4px 12px color-mix(in srgb, var(--mauve) 40%, transparent); }
+.view-switch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin-bottom: 14px; border-radius: 16px; background: var(--sky-soft); }
+.view-switch button { min-height: 38px; border-radius: 12px; font-size: 13.5px; font-weight: 800; letter-spacing: 0.02em; color: var(--sky-deep); opacity: 0.75; }
+.view-switch button.on { background: var(--sky); color: #fff; opacity: 1; box-shadow: 0 4px 12px color-mix(in srgb, var(--sky) 40%, transparent); }
 
 /* 주간 스트립 (위클리 · 데일리 공통) */
-.week-card { padding: 14px 12px 12px; margin-bottom: 14px; border-radius: 20px; background: var(--mauve-soft); }
+.week-card { padding: 14px 12px 12px; margin-bottom: 14px; border-radius: 20px; background: var(--sky-soft); }
 .week-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 10px; }
-.week-head strong { font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: var(--mauve-deep); }
-.week-head .icon-btn { color: var(--mauve-deep); }
+.week-head strong { font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: var(--sky-deep); }
+.week-head .icon-btn { color: var(--sky-deep); }
 .week-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
 .week-day {
   display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0 7px; border-radius: 12px;
-  background: var(--mauve-card); box-shadow: 0 2px 6px rgba(120, 70, 110, 0.08); color: var(--ink); transition: transform 0.12s;
+  background: var(--sky-card); box-shadow: 0 2px 6px rgba(40, 110, 170, 0.08); color: var(--ink); transition: transform 0.12s;
 }
 .week-day small { font-size: 11px; font-weight: 700; color: var(--muted); }
 .week-day strong { font-size: 17px; font-weight: 800; }
 .week-day.sun small { color: var(--danger); }
 .week-day.sat small { color: #5b8def; }
-.week-day.today strong { color: var(--mauve-deep); text-decoration: underline 2px; text-underline-offset: 3px; }
-.week-day.on { background: var(--mauve); color: #fff; transform: translateY(-2px); box-shadow: 0 6px 14px color-mix(in srgb, var(--mauve) 45%, transparent); }
+.week-day.today strong { color: var(--sky-deep); text-decoration: underline 2px; text-underline-offset: 3px; }
+.week-day.on { background: var(--sky); color: #fff; transform: translateY(-2px); box-shadow: 0 6px 14px color-mix(in srgb, var(--sky) 45%, transparent); }
 .week-day.on small, .week-day.on.today strong { color: #fff; }
-.week-day .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--mauve); }
+.week-day .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--sky); }
 .week-day .dot.empty { background: transparent; }
 .week-day.on .dot { background: #fff; }
 
@@ -47,11 +47,11 @@
 .agenda li { display: grid; grid-template-columns: 62px 1fr; align-items: stretch; gap: 8px; }
 .agenda-time { display: flex; align-items: flex-start; gap: 4px; padding-top: 10px; font-size: 12px; font-weight: 700; color: var(--ink-2); text-align: left; }
 .agenda-time i { width: 7px; height: 7px; margin-top: 5px; border-radius: 50%; background: var(--tag-color); flex: none; }
-.agenda-time svg { color: var(--mauve-deep); flex: none; margin-top: 2px; }
+.agenda-time svg { color: var(--sky-deep); flex: none; margin-top: 2px; }
 .agenda-time small { font-size: 10.5px; color: var(--muted); }
 .agenda-card {
   position: relative; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px 10px 16px; border-radius: 10px; overflow: hidden;
-  background: color-mix(in srgb, var(--tag-color) 22%, var(--mauve-card)); color: var(--ink); text-decoration: none;
+  background: color-mix(in srgb, var(--tag-color) 22%, var(--sky-card)); color: var(--ink); text-decoration: none;
 }
 .agenda-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--tag-color); }
 .agenda-card strong { font-size: 14.5px; font-weight: 700; }
@@ -67,9 +67,9 @@
 /* 위클리: 요일별 묶음 */
 .week-agenda { display: flex; flex-direction: column; gap: 10px; }
 .agenda-day { padding: 12px 14px; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); border: 1.5px solid transparent; }
-.agenda-day.on { border-color: var(--mauve); }
+.agenda-day.on { border-color: var(--sky); }
 .agenda-day-head { display: flex; align-items: center; gap: 8px; width: 100%; margin-bottom: 8px; text-align: left; }
-.agenda-day-head strong { font-size: 14px; font-weight: 800; color: var(--mauve-deep); }
+.agenda-day-head strong { font-size: 14px; font-weight: 800; color: var(--sky-deep); }
 .agenda-count { margin-left: auto; font-size: 12px; color: var(--muted); }
 
 /* 데일리: TODAY 카드 */

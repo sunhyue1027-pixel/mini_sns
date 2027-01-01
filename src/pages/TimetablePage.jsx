@@ -9,7 +9,7 @@ import { deleteTimetableItem, fetchTimetable, saveTimetableItem } from '../lib/a
 import { blockStyle, HOUR_H, layoutBlocks, toMin } from '../lib/timeline'
 
 const DAYS = ['월', '화', '수', '목', '금', '토', '일']
-const EMPTY = { title: '', day: 0, start_time: '09:00', end_time: '10:00', place: '', color: '#7FDBE6' }
+const EMPTY = { title: '', day: 0, start_time: '09:00', end_time: '10:00', place: '', color: '#8ECDF4' }
 
 /** 주간 시간표 - 요일별 반복 일정 */
 export default function TimetablePage() {

@@ -10,7 +10,7 @@ import { useToast } from '../context/ToastContext'
 import { createCategory, fetchCategories, fetchPost, savePost } from '../lib/api'
 import { REMIND_OPTIONS, todayKey } from '../lib/date'
 
-export const PRESET_COLORS = ['#7FDBE6', '#4FC3D9', '#F7B6C8', '#FF8FA3', '#B39DDB', '#81C784', '#FFD166', '#FFB085']
+export const PRESET_COLORS = ['#8ECDF4', '#3A9EE0', '#F7B6C8', '#FF8FA3', '#B39DDB', '#81C784', '#FFD166', '#FFB085']
 
 /** 게시물(일정) 작성/수정 - 날짜, 시간, 컬러, 카테고리, 알림, 이미지 */
 export default function PostFormPage() {

@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BookHeart, Check, ChevronLeft, ChevronRight, Clock, Clock3, Plus } from 'lucide-react'
+import DayTimeline from '../components/DayTimeline'
 import PostCard from '../components/PostCard'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
-import { fetchPostsInRange, setPostDone } from '../lib/api'
+import { fetchPostsInRange, fetchTimetable, setPostDone } from '../lib/api'
 import { formatDateLong, formatTime, formatTimeRange, fromKey, monthGrid, sortKey, toKey, todayKey, WEEK } from '../lib/date'
 
 const VIEWS = [
@@ -63,6 +64,12 @@ export default function CalendarPage() {
   useEffect(() => {
     load()
   }, [load])
+
+  // 데일리 타임라인에 그 요일 시간표도 함께 표시
+  const [classes, setClasses] = useState([])
+  useEffect(() => {
+    if (view === 'day') fetchTimetable().then(setClasses).catch(() => {})
+  }, [view])
 
   const byDate = useMemo(() => {
     const map = {}
@@ -229,34 +236,25 @@ export default function CalendarPage() {
         </section>
       )}
 
+      {/* 위클리: 요일 카드를 누르면 그 날짜의 일정만 보여줌 */}
       {view === 'week' && (
-        <div className="week-agenda">
-          {week.map((d) => {
-            const key = toKey(d)
-            const list = byDate[key] ?? []
-            return (
-              <section key={key} className={`agenda-day${key === selected ? ' on' : ''}`}>
-                <button type="button" className="agenda-day-head" onClick={() => select(key)}>
-                  <strong>
-                    {d.getMonth() + 1}.{d.getDate()} {WEEK[d.getDay()]}
-                  </strong>
-                  {key === today && <span className="badge-today">TODAY</span>}
-                  <span className="agenda-count">{list.length ? `${list.length}개` : ''}</span>
-                </button>
-                {list.length === 0 ? <p className="agenda-empty small">일정 없음</p> : <AgendaList posts={list} onToggle={toggle} compact />}
-              </section>
-            )
-          })}
-        </div>
+        <section className="today-card">
+          <div className="today-card-head">
+            <h3>{selected === today ? 'TODAY' : formatDateLong(selected)}</h3>
+            <span className="agenda-count">{selectedPosts.length ? `일정 ${selectedPosts.length}개` : ''}</span>
+          </div>
+          {selectedPosts.length === 0 ? <p className="agenda-empty">등록된 일정이 없어요</p> : <AgendaList posts={selectedPosts} onToggle={toggle} />}
+        </section>
       )}
 
+      {/* 데일리: 그날을 시간대별 타임라인으로 */}
       {view === 'day' && (
-        <section className="today-card">
+        <section className="daily-view">
           <div className="today-card-head">
             <h3>{selected === today ? 'TODAY' : formatDateLong(selected)}</h3>
           </div>
           <DayLinks date={selected} />
-          {selectedPosts.length === 0 ? <p className="agenda-empty">등록된 일정이 없어요</p> : <AgendaList posts={selectedPosts} onToggle={toggle} />}
+          <DayTimeline date={selected} posts={selectedPosts} classes={classes} />
         </section>
       )}
 
@@ -272,7 +270,7 @@ function AgendaList({ posts, onToggle, compact = false }) {
   return (
     <ul className={`agenda${compact ? ' compact' : ''}`}>
       {posts.map((p) => (
-        <li key={p.id} className={p.is_done ? 'done' : ''} style={{ '--tag-color': p.color || p.category?.color || 'var(--mauve)' }}>
+        <li key={p.id} className={p.is_done ? 'done' : ''} style={{ '--tag-color': p.color || p.category?.color || 'var(--sky)' }}>
           <button type="button" className="agenda-time" onClick={() => onToggle(p, !p.is_done)} aria-label={`${p.title} ${p.is_done ? '완료 취소' : '완료'}`}>
             {p.is_done ? <Check size={13} strokeWidth={3} /> : <i aria-hidden />}
             <span>{p.start_time ? formatTime(p.start_time).replace('오전 ', '').replace('오후 ', '') : '종일'}</span>

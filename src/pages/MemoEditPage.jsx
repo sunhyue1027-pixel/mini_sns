@@ -24,7 +24,9 @@ export default function MemoEditPage() {
   const textRef = useRef(null)
 
   useEffect(() => {
-    fetchMemoFolders().then(setFolders).catch(() => {})
+    fetchMemoFolders()
+      .then(setFolders)
+      .catch(() => {})
     if (id === 'new') {
       textRef.current?.focus()
       return
@@ -50,9 +52,7 @@ export default function MemoEditPage() {
       setStatus('저장 중...')
       try {
         // 한 페이지 그대로 content 에 저장 (title 은 비움)
-        const m = memoRef.current
-          ? await updateMemo(memoRef.current.id, { title: '', content: value, folder_id: folder })
-          : await createMemo(profile.id, '', value, folder)
+        const m = memoRef.current ? await updateMemo(memoRef.current.id, { title: '', content: value, folder_id: folder }) : await createMemo(profile.id, '', value, folder)
         if (!memoRef.current) navigate(`/memos/${m.id}`, { replace: true })
         memoRef.current = m
         setMemo(m)
@@ -94,35 +94,41 @@ export default function MemoEditPage() {
   const folderName = folderId ? (folders.find((f) => f.id === folderId)?.name ?? '파일') : '기본 메모'
 
   return (
-    <div className="page notes-page note-edit">
-      <div className="notes-topbar">
-        <button type="button" className="notes-link back" onClick={back}>
-          <ChevronLeft size={24} /> {folderName}
+    <div className="page note-edit">
+      <header className="page-header">
+        <button type="button" className="icon-btn" onClick={back} aria-label={`${folderName}(으)로 돌아가기`}>
+          <ChevronLeft size={24} />
         </button>
-        <div className="notes-topbar-actions">
-          <button type="button" className="notes-tool" onClick={remove} aria-label="메모 삭제">
-            <Trash2 size={21} />
+        <div className="page-header-text">
+          <p className="page-subtitle">{folderName}</p>
+          <h1 className="page-title">{memo ? '메모' : '새 메모'}</h1>
+        </div>
+        <div className="page-header-actions">
+          <button type="button" className="icon-btn danger" onClick={remove} aria-label="메모 삭제">
+            <Trash2 size={19} />
           </button>
-          <button type="button" className="notes-link strong" onClick={() => textRef.current?.blur()}>
+          <button type="button" className="chip-btn primary" onClick={() => textRef.current?.blur()}>
             완료
           </button>
         </div>
+      </header>
+
+      <div className="note-sheet">
+        <p className="note-meta">
+          {memo ? formatStamp(memo.updated_at) : '새로운 메모'}
+          {status && <span className={`note-status${status === '저장됨' ? ' ok' : ''}`}>{status}</span>}
+        </p>
+
+        <textarea
+          ref={textRef}
+          className="note-textarea"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onBlur={() => save(text, folderId)}
+          placeholder="메모를 입력하세요"
+          maxLength={5000}
+        />
       </div>
-
-      <p className="note-meta">
-        {memo ? formatStamp(memo.updated_at) : '새로운 메모'}
-        {status && ` · ${status}`}
-      </p>
-
-      <textarea
-        ref={textRef}
-        className="note-textarea"
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        onBlur={() => save(text, folderId)}
-        placeholder="메모를 입력하세요"
-        maxLength={5000}
-      />
 
       <label className="note-folder">
         <span>파일</span>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { ChevronRight, Folder, FolderPlus, Inbox, SquarePen, Trash2 } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Folder, FolderPlus, Inbox, NotebookPen, Search, SquarePen, X } from 'lucide-react'
+import PageHeader from '../components/PageHeader'
 import RecordTabs from '../components/RecordTabs'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
@@ -8,11 +9,10 @@ import { createMemoFolder, deleteMemoFolder, fetchMemoFolders, fetchMemos } from
 import { matches } from '../lib/memo'
 import { MemoFiles } from './MemoListPage'
 
-/** 메모 첫 화면 - 파일 목록 (아이폰 메모 앱의 폴더 화면) */
+/** 메모 첫 화면 - 파일 목록 (아이폰 메모 앱 구조를 사이트 스타일로) */
 export default function MemoFoldersPage() {
   const { profile } = useAuth()
   const toast = useToast()
-  const navigate = useNavigate()
   const [folders, setFolders] = useState([])
   const [memos, setMemos] = useState([])
   const [editMode, setEditMode] = useState(false)
@@ -57,95 +57,90 @@ export default function MemoFoldersPage() {
     }
   }
 
-  return (
-    <div className="page notes-page">
-      <RecordTabs />
-      <div className="notes-topbar">
-        <h1 className="notes-large-title">메모</h1>
-        {folders.length > 0 && (
-          <button type="button" className="notes-link" onClick={() => setEditMode((v) => !v)}>
-            {editMode ? '완료' : '편집'}
-          </button>
-        )}
-      </div>
+  const tiles = [
+    { key: 'all', to: '/memos/folder/all', name: '모든 메모', count: memos.length, Icon: Inbox, fixed: true },
+    { key: 'none', to: '/memos/folder/none', name: '기본 메모', count: countOf(null), Icon: NotebookPen, fixed: true },
+    ...folders.map((f) => ({ key: f.id, to: `/memos/folder/${f.id}`, name: f.name, count: countOf(f.id), Icon: Folder, folder: f })),
+  ]
 
-      <input className="notes-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="검색" />
+  return (
+    <div className="page memo-home">
+      <PageHeader
+        subtitle={`메모 ${memos.length}개`}
+        title="메모"
+        actions={
+          folders.length > 0 && (
+            <button type="button" className={`chip-btn${editMode ? ' primary' : ''}`} onClick={() => setEditMode((v) => !v)}>
+              {editMode ? '완료' : '편집'}
+            </button>
+          )
+        }
+      />
+      <RecordTabs />
+
+      <label className="memo-search">
+        <Search size={17} aria-hidden />
+        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="메모 검색" />
+      </label>
 
       {query.trim() ? (
         <>
-          <p className="notes-group-title">검색 결과 {results.length}개</p>
+          <div className="section-head">
+            <h3>검색 결과 {results.length}개</h3>
+          </div>
           <MemoFiles memos={results} />
         </>
       ) : (
         <>
-          <div className="notes-group-head">
-            <p className="notes-group-title">파일</p>
+          <div className="section-head">
+            <h3>파일</h3>
             {newName === null && (
-              <button type="button" className="notes-link small" onClick={() => setNewName('')}>
-                <FolderPlus size={18} /> 새 파일
+              <button type="button" className="chip-btn" onClick={() => setNewName('')}>
+                <FolderPlus size={15} /> 새 파일
               </button>
             )}
           </div>
 
           {newName !== null && (
             <form className="new-file" onSubmit={createFile}>
-              <Folder size={22} className="notes-icon" />
+              <span className="file-icon">
+                <Folder size={20} />
+              </span>
               <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="파일 이름" maxLength={30} autoFocus />
-              <button type="button" className="notes-link" onClick={() => setNewName(null)}>
+              <button type="button" className="chip-btn" onClick={() => setNewName(null)}>
                 취소
               </button>
-              <button type="submit" className="notes-link strong">
+              <button type="submit" className="chip-btn primary">
                 만들기
               </button>
             </form>
           )}
 
-          <ul className="notes-group">
-            <li>
-              <Link to="/memos/folder/all" className="notes-row">
-                <Inbox size={22} className="notes-icon" />
-                <span className="notes-row-label">모든 메모</span>
-                <span className="notes-count">{memos.length}</span>
-                <ChevronRight size={18} className="notes-chev" />
-              </Link>
-            </li>
-            <li>
-              <Link to="/memos/folder/none" className="notes-row">
-                <Folder size={22} className="notes-icon" />
-                <span className="notes-row-label">기본 메모</span>
-                <span className="notes-count">{countOf(null)}</span>
-                <ChevronRight size={18} className="notes-chev" />
-              </Link>
-            </li>
-            {folders.map((f) => (
-              <li key={f.id}>
-                <div className="notes-row-wrap">
-                  {editMode && (
-                    <button type="button" className="notes-delete" onClick={() => removeFile(f)} aria-label={`${f.name} 파일 삭제`}>
-                      <Trash2 size={15} />
-                    </button>
-                  )}
-                  <Link to={`/memos/folder/${f.id}`} className="notes-row">
-                    <Folder size={22} className="notes-icon" />
-                    <span className="notes-row-label">{f.name}</span>
-                    <span className="notes-count">{countOf(f.id)}</span>
-                    <ChevronRight size={18} className="notes-chev" />
-                  </Link>
-                </div>
+          <ul className="file-grid">
+            {tiles.map(({ key, to, name, count, Icon, fixed, folder }) => (
+              <li key={key} className="file-tile-wrap">
+                <Link to={to} className={`file-tile${fixed ? ' fixed' : ''}`}>
+                  <span className="file-icon">
+                    <Icon size={20} />
+                  </span>
+                  <strong>{name}</strong>
+                  <small>메모 {count}개</small>
+                </Link>
+                {editMode && folder && (
+                  <button type="button" className="file-delete" onClick={() => removeFile(folder)} aria-label={`${name} 파일 삭제`}>
+                    <X size={14} strokeWidth={3} />
+                  </button>
+                )}
               </li>
             ))}
           </ul>
-          {folders.length === 0 && newName === null && <p className="notes-hint">'새 파일'을 눌러 메모를 모아 둘 파일을 만들어 보세요.</p>}
+          {folders.length === 0 && newName === null && <p className="muted small-text center">'새 파일'을 눌러 메모를 모아 둘 파일을 만들어 보세요.</p>}
         </>
       )}
 
-      <div className="notes-toolbar">
-        <span />
-        <span className="notes-toolbar-text">메모 {memos.length}개</span>
-        <button type="button" className="notes-tool" onClick={() => navigate('/memos/new')} aria-label="새 메모">
-          <SquarePen size={24} />
-        </button>
-      </div>
+      <Link to="/memos/new" className="fab" aria-label="새 메모">
+        <SquarePen size={24} />
+      </Link>
     </div>
   )
 }

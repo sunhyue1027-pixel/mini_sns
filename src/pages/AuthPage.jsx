@@ -74,6 +74,22 @@ export default function AuthPage() {
     }
   }
 
+  // 비회원 시작: Supabase 익명 로그인 → 게스트마다 별도 임시 계정이 생겨 데이터가 섞이지 않음
+  // Supabase 대시보드 > Authentication > Sign In / Providers > "Allow anonymous sign-ins" 활성화 필요
+  const guest = async () => {
+    setBusy(true)
+    const { error } = await supabase.auth.signInAnonymously({ options: { data: { display_name: '게스트' } } })
+    setBusy(false)
+    if (error) {
+      toast(
+        error.message.toLowerCase().includes('anonymous')
+          ? '비회원 이용이 아직 준비 중이에요. 이메일로 로그인해 주세요.'
+          : ko(error.message),
+        'error',
+      )
+    } else toast('비회원으로 둘러보는 중이에요 👀')
+  }
+
   return (
     <div className="auth-page">
       <div className="auth-hero">
@@ -149,6 +165,11 @@ export default function AuthPage() {
             </button>
           ))}
         </div>
+
+        <button type="button" className="guest-btn" onClick={guest} disabled={busy}>
+          가입 없이 비회원으로 시작하기
+        </button>
+        <p className="guest-note">비회원 데이터는 로그아웃하면 다시 볼 수 없어요.</p>
       </div>
     </div>
   )

@@ -108,7 +108,8 @@ export default function MyPage() {
     }
   }
 
-  const provider = user?.app_metadata?.provider ?? 'email'
+  const isGuest = !!user?.is_anonymous
+  const provider = isGuest ? 'guest' : (user?.app_metadata?.provider ?? 'email')
   const joined = new Date(profile.created_at)
 
   return (
@@ -130,7 +131,9 @@ export default function MyPage() {
             </button>
           )}
           <p className="muted small-text">
-            {user?.email} ·{provider === 'email' ? '이메일' : provider} 계정 · {joined.getFullYear()}.{joined.getMonth() + 1}.{joined.getDate()} 가입
+            {isGuest
+              ? `비회원 이용 중 · ${joined.getFullYear()}.${joined.getMonth() + 1}.${joined.getDate()} 시작`
+              : `${user?.email} · ${provider === 'email' ? '이메일' : provider} 계정 · ${joined.getFullYear()}.${joined.getMonth() + 1}.${joined.getDate()} 가입`}
           </p>
         </div>
       </section>

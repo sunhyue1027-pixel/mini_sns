@@ -73,3 +73,27 @@
 }
 .note-folder { display: flex; align-items: center; gap: 10px; padding-top: 10px; border-top: 0.5px solid var(--notes-sep); font-size: 14px; color: var(--notes-sub); }
 .note-folder select { flex: 1; min-height: 36px !important; font-size: 15px; }
+
+/* 제목 줄 / 새 파일 만들기 */
+.notes-topbar .notes-large-title { margin: 0; }
+.notes-group-head { display: flex; align-items: center; justify-content: space-between; }
+.notes-link.small { gap: 4px; font-size: 15px; font-weight: 600; }
+.new-file { display: flex; align-items: center; gap: 10px; padding: 6px 14px; margin-bottom: 10px; border-radius: 12px; background: var(--notes-cell); box-shadow: 0 0 0 2px var(--notes-accent); }
+.new-file input { flex: 1; min-width: 0; min-height: 40px !important; padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; font-size: 17px; }
+.new-file .notes-link { font-size: 15px; }
+.notes-hint { margin: -8px 0 18px; font-size: 13px; color: var(--notes-sub); text-align: center; }
+.notes-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+
+/* 파일 안의 메모: 종이 파일 갤러리 */
+.memo-files { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 18px 14px; margin-bottom: 20px; }
+.memo-file { display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: var(--ink); text-align: center; }
+.memo-paper {
+  width: 100%; aspect-ratio: 3 / 4; padding: 10px 9px; overflow: hidden; text-align: left; white-space: pre-wrap; word-break: break-all;
+  font-size: 8.5px; line-height: 1.45; color: var(--ink-2); background: var(--notes-cell); border-radius: 10px;
+  border: 0.5px solid var(--notes-sep); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06); transition: transform 0.12s;
+  -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent);
+  mask-image: linear-gradient(180deg, #000 80%, transparent);
+}
+.memo-file:active .memo-paper, .memo-file:hover .memo-paper { transform: translateY(-2px); }
+.memo-file strong { width: 100%; margin-top: 4px; font-size: 13.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.memo-file small { font-size: 12px; color: var(--notes-sub); }

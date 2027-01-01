@@ -5,15 +5,9 @@ import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { createMemo, deleteMemo, fetchMemo, fetchMemoFolders, updateMemo } from '../lib/api'
 import { formatStamp } from '../lib/date'
+import { memoText } from '../lib/memo'
 
-// 첫 줄은 제목, 나머지는 본문 (아이폰 메모장 방식)
-const split = (text) => {
-  const [first, ...rest] = text.split('\n')
-  return { title: first.trim().slice(0, 80), content: rest.join('\n').trim() }
-}
-const join = (m) => (m.title ? `${m.title}\n${m.content}` : m.content)
-
-/** 메모 작성 / 수정 - 입력하면 자동 저장 */
+/** 메모 한 페이지 - 제목/내용 구분 없이 자유롭게 쓰고, 입력하면 자동 저장 */
 export default function MemoEditPage() {
   const { id } = useParams()
   const [params] = useSearchParams()
@@ -25,7 +19,7 @@ export default function MemoEditPage() {
   const [folderId, setFolderId] = useState(() => (params.get('folder') ? Number(params.get('folder')) : null))
   const [folders, setFolders] = useState([])
   const [status, setStatus] = useState('')
-  const saved = useRef('') // 마지막으로 저장된 내용
+  const saved = useRef('') // 마지막으로 저장된 글
   const memoRef = useRef(null)
   const textRef = useRef(null)
 
@@ -43,8 +37,8 @@ export default function MemoEditPage() {
         setMemo(m)
         memoRef.current = m
         setFolderId(m.folder_id)
-        setText(join(m))
-        saved.current = join(m)
+        setText(memoText(m))
+        saved.current = memoText(m)
       })
       .catch((e) => toast(e.message, 'error'))
   }, [id, navigate, toast])
@@ -55,10 +49,10 @@ export default function MemoEditPage() {
       if (!value.trim()) return
       setStatus('저장 중...')
       try {
-        const { title, content } = split(value)
+        // 한 페이지 그대로 content 에 저장 (title 은 비움)
         const m = memoRef.current
-          ? await updateMemo(memoRef.current.id, { title, content, folder_id: folder })
-          : await createMemo(profile.id, title, content, folder)
+          ? await updateMemo(memoRef.current.id, { title: '', content: value, folder_id: folder })
+          : await createMemo(profile.id, '', value, folder)
         if (!memoRef.current) navigate(`/memos/${m.id}`, { replace: true })
         memoRef.current = m
         setMemo(m)
@@ -78,24 +72,26 @@ export default function MemoEditPage() {
     return () => clearTimeout(t)
   }, [text, folderId, save])
 
+  const backTo = folderId ? `/memos/folder/${folderId}` : '/memos/folder/none'
+
   const back = async () => {
     await save(text, folderId)
-    navigate(folderId ? `/memos/folder/${folderId}` : '/memos/folder/none')
+    navigate(backTo)
   }
 
   const remove = async () => {
-    if (!memoRef.current) return navigate(-1)
+    if (!memoRef.current) return navigate(backTo)
     if (!window.confirm('이 메모를 삭제할까요?')) return
     try {
       await deleteMemo(memoRef.current.id)
       toast('메모를 삭제했어요')
-      navigate(folderId ? `/memos/folder/${folderId}` : '/memos/folder/none', { replace: true })
+      navigate(backTo, { replace: true })
     } catch (e) {
       toast(e.message, 'error')
     }
   }
 
-  const folderName = folderId ? (folders.find((f) => f.id === folderId)?.name ?? '폴더') : '메모'
+  const folderName = folderId ? (folders.find((f) => f.id === folderId)?.name ?? '파일') : '기본 메모'
 
   return (
     <div className="page notes-page note-edit">
@@ -124,14 +120,14 @@ export default function MemoEditPage() {
         value={text}
         onChange={(e) => setText(e.target.value)}
         onBlur={() => save(text, folderId)}
-        placeholder="첫 줄은 제목이 돼요"
+        placeholder="메모를 입력하세요"
         maxLength={5000}
       />
 
       <label className="note-folder">
-        <span>폴더</span>
+        <span>파일</span>
         <select value={folderId ?? ''} onChange={(e) => setFolderId(e.target.value ? Number(e.target.value) : null)}>
-          <option value="">메모</option>
+          <option value="">기본 메모</option>
           {folders.map((f) => (
             <option key={f.id} value={f.id}>
               {f.name}

@@ -1,12 +1,11 @@
 import { NavLink, useLocation } from 'react-router-dom'
-import { BookHeart, CalendarDays, ListChecks, NotebookPen, UserRound } from 'lucide-react'
+import { BookHeart, CalendarDays, ListChecks, UserRound } from 'lucide-react'
 import { RECORD_PATHS } from './RecordTabs'
 
-// 하단 탭 네비게이션: 일정 - 메모 - 캘린더 - 기록(다이어리·하루 일정·시간표) - 마이
+// 하단 탭 네비게이션: 캘린더 - 일정 - 기록(다이어리·하루 일정·시간표·메모) - 마이
 const TABS = [
+  { to: '/', label: '캘린더', Icon: CalendarDays, end: true },
   { to: '/posts', label: '일정', Icon: ListChecks },
-  { to: '/memos', label: '메모', Icon: NotebookPen },
-  { to: '/', label: '캘린더', Icon: CalendarDays, end: true, center: true },
   { to: '/diary', label: '기록', Icon: BookHeart, group: RECORD_PATHS },
   { to: '/my', label: '마이', Icon: UserRound },
 ]

@@ -3,7 +3,7 @@ import { supabase } from './supabase'
 
 // moon_users 조회 가능한 컬럼 (이메일은 다른 사용자에게 숨김 처리되어 있어 제외)
 export const PROFILE_COLS =
-  'id, auth_id, username, display_name, bio, avatar_color, avatar_url, notify_enabled, default_remind_minutes, theme, week_start, created_at'
+  'id, auth_id, username, display_name, bio, avatar_color, avatar_url, notify_enabled, default_remind_minutes, theme, week_start, show_timetable, created_at'
 const POST_SELECT = '*, category:moon_categories(id, name, color)'
 
 /** 일정이 바뀌었음을 알림(리마인더 재예약 등) */

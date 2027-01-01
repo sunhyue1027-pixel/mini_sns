@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Plus, Trash2, X } from 'lucide-react'
-import ColorPicker from '../components/ColorPicker'
-import PageHeader from '../components/PageHeader'
-import RecordTabs from '../components/RecordTabs'
+import ColorPicker from './ColorPicker'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { deleteTimetableItem, fetchTimetable, saveTimetableItem } from '../lib/api'
@@ -11,8 +9,8 @@ import { blockStyle, HOUR_H, layoutBlocks, toMin } from '../lib/timeline'
 const DAYS = ['월', '화', '수', '목', '금', '토', '일']
 const EMPTY = { title: '', day: 0, start_time: '09:00', end_time: '10:00', place: '', color: '#8ECDF4' }
 
-/** 주간 시간표 - 요일별 반복 일정 */
-export default function TimetablePage() {
+/** 주간 시간표 - 요일별 반복 일정 (캘린더의 '시간표' 보기, 환경설정에서 켠 경우만) */
+export default function Timetable() {
   const { profile } = useAuth()
   const toast = useToast()
   const [items, setItems] = useState([])
@@ -84,17 +82,7 @@ export default function TimetablePage() {
     setEditing({ ...EMPTY, day, start_time: `${String(hour).padStart(2, '0')}:00`, end_time: `${String(Math.min(hour + 1, 23)).padStart(2, '0')}:${hour + 1 > 23 ? '59' : '00'}` })
 
   return (
-    <div className="page timetable-page">
-      <PageHeader
-        subtitle="매주 반복되는 일정"
-        title="시간표"
-        actions={
-          <button type="button" className="chip-btn primary" onClick={() => openNew()}>
-            <Plus size={15} /> 추가
-          </button>
-        }
-      />
-      <RecordTabs />
+    <div className="timetable-view">
 
       <div className="tt-toolbar">
         <div className="segmented small">
@@ -105,7 +93,9 @@ export default function TimetablePage() {
             월~일
           </button>
         </div>
-        <span className="muted small-text">{items.length}개 수업·일정</span>
+        <button type="button" className="chip-btn primary" onClick={() => openNew()}>
+          <Plus size={15} /> 시간표 추가
+        </button>
       </div>
 
       <div className="timetable paper" style={{ '--days': days.length }}>

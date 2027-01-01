@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BookHeart, Check, ChevronLeft, ChevronRight, Clock, Clock3, Plus } from 'lucide-react'
 import DayTimeline from '../components/DayTimeline'
+import Timetable from '../components/Timetable'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { fetchPostsInRange, fetchTimetable, setPostDone } from '../lib/api'
@@ -11,6 +12,7 @@ const VIEWS = [
   ['month', '먼슬리'],
   ['week', '위클리'],
   ['day', '데일리'],
+  ['timetable', '시간표'], // 환경설정에서 '시간표 사용'을 켠 경우만
 ]
 const VIEW_KEY = 'moon:calendar-view'
 const WEEK_MON = [1, 2, 3, 4, 5, 6, 0] // 월요일 시작
@@ -34,7 +36,11 @@ export default function CalendarPage() {
   const toast = useToast()
   const today = todayKey()
 
-  const [view, setView] = useState(() => localStorage.getItem(VIEW_KEY) ?? 'month')
+  const showTimetable = !!profile.show_timetable
+  const views = VIEWS.filter(([key]) => key !== 'timetable' || showTimetable)
+  const [savedView, setView] = useState(() => localStorage.getItem(VIEW_KEY) ?? 'month')
+  // 시간표를 끈 상태에서 예전에 고른 '시간표' 보기가 남아 있으면 먼슬리로
+  const view = views.some(([key]) => key === savedView) ? savedView : 'month'
   const [cursor, setCursor] = useState(() => {
     const d = new Date()
     return { year: d.getFullYear(), month: d.getMonth() }
@@ -67,8 +73,8 @@ export default function CalendarPage() {
   // 데일리 타임라인에 그 요일 시간표도 함께 표시
   const [classes, setClasses] = useState([])
   useEffect(() => {
-    if (view === 'day') fetchTimetable().then(setClasses).catch(() => {})
-  }, [view])
+    if (view === 'day' && showTimetable) fetchTimetable().then(setClasses).catch(() => {})
+  }, [view, showTimetable])
 
   const byDate = useMemo(() => {
     const map = {}
@@ -121,8 +127,8 @@ export default function CalendarPage() {
         </button>
       </header>
 
-      <div className="view-switch" role="tablist" aria-label="캘린더 보기">
-        {VIEWS.map(([key, label]) => (
+      <div className="view-switch" style={{ '--views': views.length }} role="tablist" aria-label="캘린더 보기">
+        {views.map(([key, label]) => (
           <button key={key} type="button" role="tab" aria-selected={view === key} className={view === key ? 'on' : ''} onClick={() => changeView(key)}>
             {label}
           </button>
@@ -177,7 +183,7 @@ export default function CalendarPage() {
         </section>
       )}
 
-      {view !== 'month' && (
+      {(view === 'week' || view === 'day') && (
         <section className="week-card">
           <div className="week-head">
             <strong>
@@ -233,13 +239,17 @@ export default function CalendarPage() {
             <h3>{selected === today ? 'TODAY' : formatDateLong(selected)}</h3>
           </div>
           <DayLinks date={selected} />
-          <DayTimeline date={selected} posts={selectedPosts} classes={classes} />
+          <DayTimeline date={selected} posts={selectedPosts} classes={showTimetable ? classes : []} />
         </section>
       )}
 
-      <Link to={`/posts/new?date=${selected}`} className="fab" aria-label="일정 작성">
-        <Plus size={28} />
-      </Link>
+      {view === 'timetable' && <Timetable />}
+
+      {view !== 'timetable' && (
+        <Link to={`/posts/new?date=${selected}`} className="fab" aria-label="일정 작성">
+          <Plus size={28} />
+        </Link>
+      )}
     </div>
   )
 }

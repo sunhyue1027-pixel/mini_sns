@@ -17,7 +17,7 @@
 }
 
 /* 보기 전환 */
-.view-switch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin-bottom: 14px; border-radius: 16px; background: var(--sky-soft); }
+.view-switch { display: grid; grid-template-columns: repeat(var(--views, 3), 1fr); gap: 4px; padding: 4px; margin-bottom: 14px; border-radius: 16px; background: var(--sky-soft); }
 .view-switch button { min-height: 38px; border-radius: 12px; font-size: 13.5px; font-weight: 800; letter-spacing: 0.02em; color: var(--sky-deep); opacity: 0.75; }
 .view-switch button.on { background: var(--sky); color: #fff; opacity: 1; box-shadow: 0 4px 12px color-mix(in srgb, var(--sky) 40%, transparent); }
 
@@ -27,14 +27,16 @@
 .week-head strong { font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: var(--sky-deep); }
 .week-head .icon-btn { color: var(--sky-deep); }
 .week-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-/* 요일 칸: 카드 배경 없이 요일 + 날짜 숫자만, 선택한 날은 숫자에 동그라미 */
-.week-day { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 0; background: none; color: var(--ink); }
+/* 요일 칸: 평소엔 요일 + 숫자만, 누르면 흰색 작은 네모 카드가 생김 (참고 이미지 스타일) */
+.week-day { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 100%; max-width: 48px; aspect-ratio: 1; margin: 0 auto; border-radius: 10px; background: none; color: var(--ink); transition: background 0.15s, box-shadow 0.15s; }
 .week-day small { font-size: 11px; font-weight: 700; color: var(--muted); }
-.week-day strong { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-size: 16px; font-weight: 800; transition: background 0.15s; }
+.week-day strong { font-size: 16px; font-weight: 800; line-height: 1.1; }
 .week-day.sun small { color: var(--danger); }
 .week-day.sat small { color: #5b8def; }
-.week-day.today strong { color: var(--sky-deep); box-shadow: inset 0 0 0 1.5px var(--sky); }
-.week-day.on strong { background: var(--sky); color: #fff; box-shadow: none; }
+.week-day.today strong { color: var(--sky); }
+.week-day.on { background: #fff; box-shadow: 0 3px 10px rgba(40, 110, 170, 0.16); }
+.week-day.on strong { color: var(--sky-deep); }
+:root[data-theme='dark'] .week-day.on { background: var(--surface); }
 .week-day .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--sky); }
 .week-day .dot.empty { background: transparent; }
 

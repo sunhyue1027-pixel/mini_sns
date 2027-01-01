@@ -16,7 +16,6 @@ import MyPage from './pages/MyPage'
 import PostDetailPage from './pages/PostDetailPage'
 import PostFormPage from './pages/PostFormPage'
 import PostListPage from './pages/PostListPage'
-import TimetablePage from './pages/TimetablePage'
 
 export default function App() {
   const { user, profile, loading } = useAuth()
@@ -43,7 +42,6 @@ export default function App() {
           <Route path="/diary/:date" element={<DiaryViewPage />} />
           <Route path="/diary/:date/edit" element={<DiaryFormPage key={location.pathname} />} />
           <Route path="/day" element={<DayPage />} />
-          <Route path="/timetable" element={<TimetablePage />} />
           <Route path="/memos" element={<MemoFoldersPage />} />
           <Route path="/memos/folder/:folderId" element={<MemoListPage key={location.pathname} />} />
           <Route path="/memos/:id" element={<MemoEditPage />} />

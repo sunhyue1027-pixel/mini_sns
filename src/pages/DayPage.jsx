@@ -29,9 +29,11 @@ export default function DayPage() {
     fetchPostsInRange(profile.id, date, date).then(setPosts).catch((e) => toast(e.message, 'error'))
   }, [date, profile.id, toast])
 
+  // 시간표를 켠 사용자만 그 요일 수업을 함께 표시
+  const showTimetable = !!profile.show_timetable
   useEffect(() => {
-    fetchTimetable().then(setClasses).catch(() => {})
-  }, [])
+    if (showTimetable) fetchTimetable().then(setClasses).catch(() => {})
+  }, [showTimetable])
 
   const go = (key) => setParams(key === today ? {} : { date: key }, { replace: true })
 
@@ -66,7 +68,7 @@ export default function DayPage() {
         </Link>
       </div>
 
-      <DayTimeline date={date} posts={posts} classes={classes} />
+      <DayTimeline date={date} posts={posts} classes={showTimetable ? classes : []} />
     </div>
   )
 }

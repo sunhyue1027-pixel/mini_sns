@@ -240,6 +240,17 @@ export default function MyPage() {
       <h3 className="settings-title">앱 환경 설정</h3>
       <ul className="settings">
         <li className="setting-row static">
+          <span className="setting-icon cyan"><CalendarRange size={18} /></span>
+          <span className="setting-label">
+            시간표 사용
+            <small>켜면 캘린더에 주간 시간표 보기가 생겨요</small>
+          </span>
+          <label className="switch">
+            <input type="checkbox" checked={!!profile.show_timetable} onChange={(e) => patch({ show_timetable: e.target.checked }, e.target.checked ? '시간표를 켰어요. 캘린더에서 볼 수 있어요' : '시간표를 껐어요')} />
+            <span className="slider" />
+          </label>
+        </li>
+        <li className="setting-row static">
           <span className="setting-icon cyan"><Moon size={18} /></span>
           <span className="setting-label">다크 모드</span>
           <label className="switch">

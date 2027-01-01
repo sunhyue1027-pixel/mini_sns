@@ -33,11 +33,29 @@ export default function DayTimeline({ date, posts, classes = [] }) {
         .map((p) => {
           const start = toMin(p.start_time)
           const end = Math.max(toMin(p.end_time) ?? start + 60, start + 30)
-          return { key: `p${p.id}`, kind: 'post', start, end, title: p.title, sub: p.place_name, color: p.color || p.category?.color, done: p.is_done, to: `/posts/${p.id}` }
+          return {
+            key: `p${p.id}`,
+            kind: 'post',
+            start,
+            end,
+            title: p.title,
+            sub: p.place_name,
+            color: p.color || p.category?.color,
+            done: p.is_done,
+            to: `/posts/${p.id}`,
+          }
         }),
       ...classes
         .filter((c) => c.day === weekday)
-        .map((c) => ({ key: `c${c.id}`, kind: 'class', start: toMin(c.start_time), end: toMin(c.end_time), title: c.title, sub: c.place, color: c.color, to: '/timetable' })),
+        .map((c) => ({
+          key: `c${c.id}`,
+          kind: 'class',
+          start: toMin(c.start_time),
+          end: toMin(c.end_time),
+          title: c.title,
+          sub: c.place,
+          color: c.color,
+        })),
     ]
     return layoutBlocks(items)
   }, [posts, classes, weekday])
@@ -73,16 +91,28 @@ export default function DayTimeline({ date, posts, classes = [] }) {
           ))}
 
           <div className="block-layer">
-            {blocks.map((b) => (
-              <Link key={b.key} to={b.to} className={`time-block ${b.kind}${b.done ? ' done' : ''}`} style={{ ...blockStyle(b), '--tag-color': b.color || 'var(--cyan)' }}>
-                <strong>{b.title}</strong>
-                <small>
-                  {b.kind === 'class' ? '시간표 · ' : ''}
-                  {formatTimeRange(minToTime(b.start), minToTime(b.end))}
-                  {b.sub ? ` · ${b.sub}` : ''}
-                </small>
-              </Link>
-            ))}
+            {blocks.map((b) => {
+              // 일정은 상세로 이동, 시간표 수업은 표시만
+              const Tag = b.to ? Link : 'div'
+              return (
+                <Tag
+                  key={b.key}
+                  to={b.to}
+                  className={`time-block ${b.kind}${b.done ? ' done' : ''}`}
+                  style={{
+                    ...blockStyle(b),
+                    '--tag-color': b.color || 'var(--cyan)',
+                  }}
+                >
+                  <strong>{b.title}</strong>
+                  <small>
+                    {b.kind === 'class' ? '시간표 · ' : ''}
+                    {formatTimeRange(minToTime(b.start), minToTime(b.end))}
+                    {b.sub ? ` · ${b.sub}` : ''}
+                  </small>
+                </Tag>
+              )
+            })}
           </div>
 
           {date === today && (

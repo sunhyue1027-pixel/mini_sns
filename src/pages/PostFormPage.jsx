@@ -153,7 +153,7 @@ export default function PostFormPage() {
         <div className="field place-field">
           <span className="field-label">약속 장소</span>
           <PlaceSearch value={place} onChange={setPlace} />
-          <p className="hint-inline">장소를 정하면 피드와 일정 상세에서 근처 맛집·카페·놀 곳을 추천해 드려요 ✨</p>
+          <p className="hint-inline">장소를 정하면 일정 상세에서 근처 맛집·카페·놀 곳을 추천해 드려요 ✨</p>
         </div>
 
         <div className="field">

@@ -3,7 +3,7 @@ import { ExternalLink, Footprints, RefreshCw } from 'lucide-react'
 import { fetchNearby, formatDistance, kakaoMapLink, kakaoSearchLink, NEARBY_TABS, walkMinutes } from '../lib/places'
 
 /** 약속 장소 주변 맛집 · 카페 · 놀 곳 추천 */
-export default function NearbyRecommendations({ place, limit = 6, onPick }) {
+export default function NearbyRecommendations({ place, limit = 6 }) {
   const [tab, setTab] = useState('food')
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
@@ -59,11 +59,6 @@ export default function NearbyRecommendations({ place, limit = 6, onPick }) {
                   {p.kind} · <Footprints size={12} aria-hidden /> 도보 {walkMinutes(p.distance)}분 ({formatDistance(p.distance)})
                 </span>
               </div>
-              {onPick && (
-                <button type="button" className="chip-btn" onClick={() => onPick(p)}>
-                  피드 쓰기
-                </button>
-              )}
               <a className="icon-btn small" href={kakaoMapLink(p.name, p.lat, p.lng)} target="_blank" rel="noreferrer" aria-label={`${p.name} 지도에서 보기`}>
                 <ExternalLink size={16} />
               </a>

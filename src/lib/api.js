@@ -165,7 +165,7 @@ export const saveDiary = async (userId, date, values) =>
 
 export const deleteDiary = async (id) => check(await supabase.from('moon_diaries').delete().eq('id', id))
 
-/** 다이어리 사진 업로드 (피드와 같은 버킷, 본인 폴더) */
+/** 다이어리 사진 업로드 (Storage: moon-feed/{auth uid}/diary-...) */
 export async function uploadDiaryImage(authId, file) {
   if (file.size > 5 * 1024 * 1024) throw new Error('5MB 이하의 이미지만 올릴 수 있어요')
   const ext = (file.name.split('.').pop() || 'jpg').toLowerCase()

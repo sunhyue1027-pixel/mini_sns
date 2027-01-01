@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BookHeart, Check, ChevronLeft, ChevronRight, Clock, Clock3, Plus } from 'lucide-react'
 import DayTimeline from '../components/DayTimeline'
-import PostCard from '../components/PostCard'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { fetchPostsInRange, fetchTimetable, setPostDone } from '../lib/api'
@@ -130,9 +129,9 @@ export default function CalendarPage() {
         ))}
       </div>
 
+      {/* 먼슬리: 달력만 표시 */}
       {view === 'month' && (
-        <div className="calendar-layout">
-          <section className="calendar-card" aria-label="월간 캘린더">
+        <section className="calendar-card month-only" aria-label="월간 캘린더">
             <div className="month-nav">
               <button type="button" className="icon-btn" onClick={() => moveMonth(-1)} aria-label="이전 달">
                 <ChevronLeft size={22} />
@@ -175,27 +174,7 @@ export default function CalendarPage() {
                 )
               })}
             </div>
-          </section>
-
-          <section className="day-panel" aria-label="선택한 날짜의 일정">
-            <div className="section-head">
-              <h3>
-                {formatDateLong(selected)}
-                {selected === today && <span className="badge-today">TODAY</span>}
-              </h3>
-            </div>
-            <DayLinks date={selected} />
-            {selectedPosts.length === 0 ? (
-              <p className="agenda-empty">등록된 일정이 없어요</p>
-            ) : (
-              <div className="post-list">
-                {selectedPosts.map((p) => (
-                  <PostCard key={p.id} post={p} onToggle={toggle} variant="list" />
-                ))}
-              </div>
-            )}
-          </section>
-        </div>
+        </section>
       )}
 
       {view !== 'month' && (

@@ -197,3 +197,56 @@ export async function fetchStats(userId) {
   ])
   return { posts: posts.count ?? 0, done: done.count ?? 0, memos: memos.count ?? 0, shared: shared.count ?? 0 }
 }
+
+/* ---------- 다이어리 (하루 1개) ---------- */
+export const fetchDiariesInRange = async (from, to) =>
+  check(
+    await supabase
+      .from('moon_diaries')
+      .select('id, entry_date, title, content, image_url, mood, weather')
+      .gte('entry_date', from)
+      .lte('entry_date', to)
+      .order('entry_date'),
+  )
+
+export const fetchRecentDiaries = async (limit = 6) =>
+  check(await supabase.from('moon_diaries').select('*').order('entry_date', { ascending: false }).limit(limit))
+
+export const fetchDiary = async (date) =>
+  check(await supabase.from('moon_diaries').select('*').eq('entry_date', date).maybeSingle())
+
+/** 같은 날짜가 있으면 수정, 없으면 작성 */
+export const saveDiary = async (userId, date, values) =>
+  check(
+    await supabase
+      .from('moon_diaries')
+      .upsert({ ...values, user_id: userId, entry_date: date, updated_at: new Date().toISOString() }, { onConflict: 'user_id,entry_date' })
+      .select()
+      .single(),
+  )
+
+export const deleteDiary = async (id) => check(await supabase.from('moon_diaries').delete().eq('id', id))
+
+/** 다이어리 사진 업로드 (피드와 같은 버킷, 본인 폴더) */
+export async function uploadDiaryImage(authId, file) {
+  if (file.size > 5 * 1024 * 1024) throw new Error('5MB 이하의 이미지만 올릴 수 있어요')
+  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase()
+  const path = `${authId}/diary-${Date.now()}.${ext}`
+  const { error } = await supabase.storage.from('moon-feed').upload(path, file, { contentType: file.type })
+  if (error) throw error
+  return supabase.storage.from('moon-feed').getPublicUrl(path).data.publicUrl
+}
+
+/* ---------- 주간 시간표 (day 0=월 ... 6=일) ---------- */
+export const fetchTimetable = async () =>
+  check(await supabase.from('moon_timetable').select('*').order('day').order('start_time'))
+
+export async function saveTimetableItem(userId, item) {
+  const { id, ...values } = item
+  const q = id
+    ? supabase.from('moon_timetable').update(values).eq('id', id)
+    : supabase.from('moon_timetable').insert({ ...values, user_id: userId })
+  return check(await q.select().single())
+}
+
+export const deleteTimetableItem = async (id) => check(await supabase.from('moon_timetable').delete().eq('id', id))

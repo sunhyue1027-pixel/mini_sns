@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { NotebookPen, Pencil, Trash2 } from 'lucide-react'
 import PageHeader from '../components/PageHeader'
+import RecordTabs from '../components/RecordTabs'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { createMemo, deleteMemo, fetchMemos, updateMemo } from '../lib/api'
@@ -66,6 +67,7 @@ export default function MemoPage() {
   return (
     <div className="page">
       <PageHeader subtitle={`메모 ${memos.length}개`} title="메모장" />
+      <RecordTabs />
 
       <form className="memo-compose" onSubmit={add}>
         <input value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} placeholder="제목 (선택)" maxLength={40} />

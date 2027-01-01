@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CalendarPlus, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
+import { BookHeart, CalendarPlus, ChevronLeft, ChevronRight, Clock3, Plus } from 'lucide-react'
 import PostCard from '../components/PostCard'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
@@ -171,6 +171,14 @@ export default function CalendarPage() {
             </h3>
             <Link to={`/posts/new?date=${selected}`} className="chip-btn primary">
               <Plus size={15} /> 추가
+            </Link>
+          </div>
+          <div className="day-quick">
+            <Link to={`/diary/${selected}`} className="chip-btn">
+              <BookHeart size={15} /> 이 날의 일기
+            </Link>
+            <Link to={`/day?date=${selected}`} className="chip-btn">
+              <Clock3 size={15} /> 시간대별 보기
             </Link>
           </div>
 

@@ -30,7 +30,7 @@ export default function PostFormPage() {
     title: '',
     caption: '',
     start_date: params.get('date') ?? todayKey(),
-    start_time: '',
+    start_time: params.get('time') ?? '',
     end_time: '',
     category_id: null,
     color: PRESET_COLORS[0],

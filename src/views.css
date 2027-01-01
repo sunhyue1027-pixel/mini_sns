@@ -27,20 +27,16 @@
 .week-head strong { font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: var(--sky-deep); }
 .week-head .icon-btn { color: var(--sky-deep); }
 .week-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-.week-day {
-  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0 7px; border-radius: 12px;
-  background: var(--sky-card); box-shadow: 0 2px 6px rgba(40, 110, 170, 0.08); color: var(--ink); transition: transform 0.12s;
-}
+/* 요일 칸: 카드 배경 없이 요일 + 날짜 숫자만, 선택한 날은 숫자에 동그라미 */
+.week-day { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 0; background: none; color: var(--ink); }
 .week-day small { font-size: 11px; font-weight: 700; color: var(--muted); }
-.week-day strong { font-size: 17px; font-weight: 800; }
+.week-day strong { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-size: 16px; font-weight: 800; transition: background 0.15s; }
 .week-day.sun small { color: var(--danger); }
 .week-day.sat small { color: #5b8def; }
-.week-day.today strong { color: var(--sky-deep); text-decoration: underline 2px; text-underline-offset: 3px; }
-.week-day.on { background: var(--sky); color: #fff; transform: translateY(-2px); box-shadow: 0 6px 14px color-mix(in srgb, var(--sky) 45%, transparent); }
-.week-day.on small, .week-day.on.today strong { color: #fff; }
+.week-day.today strong { color: var(--sky-deep); box-shadow: inset 0 0 0 1.5px var(--sky); }
+.week-day.on strong { background: var(--sky); color: #fff; box-shadow: none; }
 .week-day .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--sky); }
 .week-day .dot.empty { background: transparent; }
-.week-day.on .dot { background: #fff; }
 
 /* 일정 리스트: 왼쪽 시간 + 색 막대 카드 */
 .agenda { list-style: none; display: flex; flex-direction: column; gap: 10px; }
